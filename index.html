@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة متابعة المسح الميداني الشامل</title>
+<meta name="claude:search" content="لوحة مؤشرات حية لمتابعة زيارات المسح الميداني للتعاونيات: الإنجاز الأسبوعي والإجمالي، وأداء المناطق والمشرفين، واكتمال البيانات، والفجوات والإجراءات التصحيحية. نسخة عامة للاطلاع تُحدَّث كل ساعتين في وقت العمل. لوحة قياس أداء بطابع مؤسسي بنفسجي وتركوازي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root {
+  --purple: #41327a;
+  --purple-700: #2f2459;
+  --teal: #19738f;
+  --teal-100: #d6ebf1;
+  --teal-050: #eef7fa;
+  --green: #046457;
+  --gold: #ad8234;
+  --gold-100: #f4ecdc;
+  --surface: #ffffff;
+  --page: #f4f3f8;
+  --line: #e6e4ee;
+  --track: #eceaf3;
+  --text: #1d1838;
+  --text-2: #5d5875;
+  --text-3: #8a86a0;
+  --good: #0a8f1f;
+  --good-bg: #e5f5e8;
+  --warn: #b77700;
+  --warn-bg: #fdf3dc;
+  --crit: #c8312f;
+  --crit-bg: #fbe7e6;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(29, 24, 56, .06), 0 4px 16px rgba(29, 24, 56, .05);
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+button { font: inherit; }
+.num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+
+/* ------------------------------------------------ الشريط العلوي */
+.topbar {
+  background: linear-gradient(110deg, var(--purple) 0%, #2f4e86 55%, var(--teal) 100%);
+  color: #fff;
+  padding: 18px 28px 64px;
+}
+.topbar-row { display: flex; align-items: center; gap: 20px; max-width: 1360px; margin: 0 auto; }
+.topbar .logo-council { height: 46px; width: auto; }
+.topbar .logo-gap { height: 40px; width: auto; }
+.topbar .titles { flex: 1; min-width: 0; }
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0; }
+.topbar .sub { margin-top: 4px; font-size: 14px; opacity: .85; }
+.sep { width: 1px; height: 40px; background: rgba(255,255,255,.3); }
+.user-chip { display: flex; align-items: center; gap: 10px; font-size: 13px; background: rgba(255,255,255,.12); padding: 6px 8px 6px 12px; border-radius: 999px; }
+.user-chip button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.user-chip button:hover { background: rgba(255,255,255,.3); }
+
+.statusline { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; max-width: 1360px; margin: 14px auto 0; font-size: 13px; }
+.live { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); padding: 5px 12px; border-radius: 999px; }
+.live .dot { width: 8px; height: 8px; border-radius: 50%; background: #7CF29A; box-shadow: 0 0 0 0 rgba(124,242,154,.7); animation: pulse 2s infinite; }
+.live.off .dot { background: #f5b04a; animation: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(124,242,154,.6); } 70% { box-shadow: 0 0 0 8px rgba(124,242,154,0); } 100% { box-shadow: 0 0 0 0 rgba(124,242,154,0); } }
+.updated b { font-weight: 600; }
+.refresh { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 4px 14px; cursor: pointer; font-size: 13px; }
+.refresh:hover { background: rgba(255,255,255,.28); }
+.notice { max-width: 1360px; margin: 16px auto; padding: 18px 22px; background: #fff; border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: 12px; box-shadow: var(--shadow); font-size: 15px; line-height: 1.8; }
+.notice button { margin-top: 10px; }
+
+/* ------------------------------------------------ المحتوى */
+main { max-width: 1360px; margin: -44px auto 40px; padding: 0 28px; }
+.weektabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.weektab {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 132px; box-shadow: var(--shadow); color: var(--text);
+}
+.weektab .wt { font-weight: 600; font-size: 14px; }
+.weektab .wd { font-size: 12px; color: var(--text-2); }
+.weektab .ws { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--track); color: var(--text-2); }
+.weektab .ws.cur { background: var(--gold-100); color: #7a5a1c; }
+.weektab[aria-selected="true"] { border-color: var(--purple); outline: 2px solid var(--purple); outline-offset: -1px; }
+.weektab:disabled { opacity: .55; cursor: default; }
+.weektab.total { background: var(--gold-100); border-color: #e2d2ae; }
+.weektab.total[aria-selected="true"] { outline-color: var(--gold); border-color: var(--gold); }
+
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); }
+.section { margin-top: 18px; padding: 20px 22px; }
+.section h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.section h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--gold); }
+.section .hint { color: var(--text-2); font-size: 13px; margin: 0 0 14px; }
+
+/* بطاقات المؤشرات */
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 14px; }
+.kpi { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
+.kpi .label { font-size: 14px; color: var(--text-2); font-weight: 500; }
+.kpi .value { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--text); }
+.kpi.hero .value { font-size: 52px; color: var(--purple); }
+.kpi .detail { font-size: 13px; color: var(--text-2); }
+.kpi .detail b { color: var(--text); font-weight: 600; }
+.meter { height: 8px; border-radius: 999px; background: var(--teal-100); overflow: hidden; margin-top: auto; }
+.meter > span { display: block; height: 100%; border-radius: 999px; background: var(--teal); transition: width .6s ease; }
+.meter.gold { background: var(--gold-100); } .meter.gold > span { background: var(--gold); }
+.meter.purple { background: #e5e1f2; } .meter.purple > span { background: var(--purple); }
+
+/* المناطق */
+.regions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.region { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, #fff 0%, #fbfafd 100%); }
+.region-head { display: flex; justify-content: space-between; align-items: baseline; }
+.region-head h3 { margin: 0; font-size: 18px; }
+.region-head .pct { font-size: 28px; font-weight: 700; color: var(--purple); }
+.region .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-top: 8px; }
+.region .row b { color: var(--text); font-weight: 600; }
+.region .meter { margin: 10px 0 2px; }
+
+/* الجداول */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: start; font-weight: 600; color: var(--text-2); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: center; }
+.who b { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.who small { color: var(--text-2); font-size: 12px; }
+tr.me td { background: #fbf6ea; }
+tr.group td { background: #f7f6fb; font-weight: 700; color: var(--purple); font-size: 13px; padding: 7px 10px; }
+
+.bullet { position: relative; height: 22px; min-width: 150px; }
+.bullet .trk { position: absolute; inset-inline-start: 0; top: 7px; height: 8px; background: var(--track); border-radius: 4px 0 0 4px; }
+.bullet .bar { position: absolute; inset-inline-start: 0; top: 4px; height: 14px; background: var(--teal); border-radius: 4px 0 0 4px; transition: width .6s ease; }
+.bullet .tgt { position: absolute; top: 0; height: 22px; width: 0; border-inline-start: 1.5px dashed var(--text-2); }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.good { color: var(--good); background: var(--good-bg); }
+.badge.warn { color: var(--warn); background: var(--warn-bg); }
+.badge.crit { color: var(--crit); background: var(--crit-bg); }
+.badge.neutral { color: var(--text-2); background: var(--track); }
+.badge .ic { font-size: 11px; }
+.pill { font-size: 11px; color: #7a5a1c; background: var(--gold-100); padding: 1px 7px; border-radius: 999px; font-weight: 500; cursor: help; }
+
+/* الأسابيع */
+.weeks-chart { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 18px; align-items: end; height: 220px; padding: 8px 4px 0; border-bottom: 1px solid var(--line); }
+.wcol { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+.wcol .col { width: 24px; border-radius: 4px 4px 0 0; background: var(--teal); transition: height .6s ease; }
+.wcol.sel .col { background: var(--purple); }
+.wcol .tline { position: absolute; left: 18%; right: 18%; border-top: 1.5px dashed var(--text-2); }
+.wcol .lab { position: absolute; font-size: 13px; font-weight: 600; }
+.weeks-x { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 18px; text-align: center; font-size: 12px; color: var(--text-2); padding-top: 6px; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--teal); vertical-align: -2px; margin-inline-end: 6px; }
+.legend .dash { display: inline-block; width: 18px; border-top: 1.5px dashed var(--text-2); vertical-align: 3px; margin-inline-end: 6px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.two > .section { margin-top: 18px; }
+
+/* الفجوات */
+.gap-row td { vertical-align: top; }
+.gapnum { font-size: 22px; font-weight: 700; color: var(--crit); }
+.gapnum small { font-size: 12px; color: var(--text-2); font-weight: 500; display: block; }
+.acts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.acts li { font-size: 13.5px; line-height: 1.6; }
+.acts .cause { color: var(--text-2); }
+.carry { margin-top: 12px; padding: 10px 14px; background: var(--gold-100); color: #6b4f16; border-radius: 10px; font-size: 14px; }
+
+/* الجودة */
+.hbar { display: grid; grid-template-columns: minmax(140px, 1.3fr) 2fr 40px; gap: 10px; align-items: center; font-size: 13px; margin: 6px 0; }
+.hbar .t { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar .b { height: 10px; background: var(--track); border-radius: 4px 0 0 4px; }
+.hbar .b > span { display: block; height: 100%; background: var(--gold); border-radius: 4px 0 0 4px; }
+.issues { list-style: none; padding: 0; margin: 0; font-size: 13px; max-height: 240px; overflow: auto; }
+.issues li { padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.issues .tp { font-weight: 600; color: var(--purple); margin-inline-end: 6px; }
+
+.news { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; margin-top: 14px; border-inline-start: 4px solid var(--gold); background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); font-size: 14px; }
+.news b { color: #7a5a1c; white-space: nowrap; }
+
+footer { max-width: 1360px; margin: 0 auto 30px; padding: 0 28px; color: var(--text-3); font-size: 12px; line-height: 1.7; }
+
+/* تمييز ما تغيّر */
+.flash { animation: flash 2.4s ease; border-radius: 6px; }
+@keyframes flash { 0% { background: #ffe8a3; box-shadow: 0 0 0 4px #ffe8a3; } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+
+/* الدخول */
+.gate { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(130deg, var(--purple) 0%, #2f4e86 55%, var(--teal) 100%); padding: 24px; }
+.gate-card { background: #fff; border-radius: 20px; padding: 36px 34px; width: min(440px, 100%); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.gate-card .logos { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 22px; }
+.gate-card .logos img:first-child { height: 52px; } .gate-card .logos img:last-child { height: 40px; }
+.gate-card h2 { margin: 0 0 8px; font-size: 20px; }
+.gate-card p { color: var(--text-2); font-size: 14px; line-height: 1.7; margin: 0 0 22px; }
+.gbtn { display: inline-flex; align-items: center; gap: 10px; background: var(--purple); color: #fff; border: 0; border-radius: 12px; padding: 12px 22px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.gbtn:hover { background: var(--purple-700); }
+.gbtn.secondary { background: var(--track); color: var(--text); }
+.gate .err { color: var(--crit); font-size: 13px; margin-top: 14px; }
+
+/* اكتمال البيانات لكل مشرف (النسخة العامة) */
+.cgrp { margin-top: 14px; padding: 6px 10px; background: #f7f6fb; border-radius: 8px; font-weight: 700; color: var(--purple); font-size: 13px; }
+.crow { display: grid; grid-template-columns: minmax(150px, 1.2fr) 2fr minmax(130px, auto); gap: 16px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.crow .who b { display: block; }
+.cbar { height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; }
+.cbar span { display: block; height: 100%; background: var(--teal); border-radius: 6px; transition: width .6s ease; }
+.cbar span.good { background: var(--good); }
+.cbar span.warn { background: var(--warn); }
+.cbar span.crit { background: var(--crit); }
+.cval { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.cval small { font-size: 12px; color: var(--text-2); }
+@media (max-width: 640px) { .crow { grid-template-columns: 1fr auto; } .cbar { grid-column: 1 / -1; grid-row: 2; } }
+
+/* التلميح */
+.tip { position: fixed; z-index: 50; pointer-events: none; background: #1d1838; color: #fff; font-size: 12.5px; line-height: 1.6; padding: 8px 12px; border-radius: 8px; max-width: 280px; opacity: 0; transition: opacity .12s; }
+.tip.on { opacity: 1; }
+
+.diag { position: fixed; bottom: 14px; left: 14px; z-index: 40; background: #1d1838; color: #e9e6f7; font-size: 12px; padding: 10px 14px; border-radius: 10px; max-width: 380px; line-height: 1.7; direction: rtl; }
+.diag b { color: #7CF29A; }
+.empty { color: var(--text-3); font-size: 14px; padding: 12px 0; }
+.loading { text-align: center; padding: 60px 0; color: var(--text-2); }
+
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi.hero { grid-column: span 2; }
+  .regions, .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 14px 16px 56px; }
+  .topbar .sep, .topbar .logo-gap { display: none; }
+  main { padding: 0 14px; }
+  .kpis { grid-template-columns: 1fr; } .kpi.hero { grid-column: auto; }
+}
+@media print {
+  .weektabs, .user-chip, .live { display: none; }
+  .topbar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<div id="notice" class="notice" hidden></div>
+<div id="app"><div class="gate"><div class="gate-card"><div class="logos"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5Mi4zMyAzNi40NyI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbDogI2FkODIzNDsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj4KICAgIDxnPgogICAgICA8Zz4KICAgICAgICA8cmVjdCBjbGFzcz0iY2xzLTEiIHg9IjYuNjEiIHk9IjE0Ljk3IiB3aWR0aD0iMi41MiIgaGVpZ2h0PSIyLjIxIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNC4zLDEzLjQzaDEwLjIyVjQuNzNoLTIuNDR2Ni42aC03LjA1cS0yLjU4LDAtMi41Ny0yLjM3di0xLjQySDB2MS44cTAsMS43NiwxLjAzLDIuOTJUNC4zLDEzLjQzWiIvPgogICAgICAgIDxwb2x5Z29uIGNsYXNzPSJjbHMtMSIgcG9pbnRzPSIzNi43IDEuMzUgMzIuNzcgMS45MSAzMi43NyAyLjc5IDM2LjcgMi4yMyAzNi43IDEuMzUiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zOC41OSwxMi4xN3EuNTIuNTYsMS4yOC45MXQxLjM1LjM1bC45NS0yLjFxLTEuNTctLjE2LTItMS4zMmwtLjk1LTIuNDJxLS41NC0xLjQtMS43OC0yLjIyLTEuMjQtLjgxLTIuOS0uODEtMS43NSwwLTMuMjguODFsLjg5LDEuOTlxLjkyLS40MywyLjAyLS40MywxLDAsMS43Mi40Ni43Mi40NiwxLjA3LDEuMzJsLjgsMS45NXEtMS4wNS40LTIuMTEuNTMtMS4wNi4xNC0yLjM5LjE0aC0xMi4wNXMwLDAsMCwwLDAsMCwwLDBoLS4zNXEtLjY2LDAtMS0uMzgtLjM1LS4zOC0uMzUtMS4yOVYwaC0yLjQ1djEwLjA1cTAsMS41NC43OSwyLjQ2Ljc5LjkyLDIuMjguOTJoMS4wOHMwLDAsMCwwLDAsMCwwLDBoMTIuMDVxMS4zMywwLDIuNzYtLjMyUTM3LjQ1LDEyLjc4LDM4LjU5LDEyLjE3WiIvPgogICAgICAgIDxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMzMuNDciIHk9IjE0Ljk3IiB3aWR0aD0iMi41MiIgaGVpZ2h0PSIyLjIxIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMi4yOCwyNS44OWgzLjg2djYuNzRxMCwuODktLjQ1LDEuMzJ0LTEuMTMuNDItMS4xMy0uNDItLjU3LTEuMjJsLTIuMTQuNDRxLjI3LDEuNDcsMS4yMSwyLjM2Ljk1LjksMi42NS45LjksMCwxLjYxLS4yNy43Mi0uMjYsMS4yMi0uNzMuNS0uNDguNzctMS4xNC4yOC0uNjcuMjgtMS40OXYtOC44SDIuMjhWMjUuODlaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTQsMjRsLTQuMTEsMTIuMjNoMi4zNWwuOTctMy4xMmg0LjM1bC45OCwzLjEyaDIuNGwtNC4wNy0xMi4yM0gxNFpNMTMuNzcsMzEuMTNsMS41Ni01LjAzaC4wOWwxLjU3LDUuMDNIMTMuNzdaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjUuOTcsMjRsLTQuMSwxMi4yM2gyLjM1bC45Ni0zLjEyaDQuMzVsLjk4LDMuMTJoMi40bC00LjA2LTEyLjIzSDI1Ljk3Wk0yNS43NCwzMS4xM2wxLjU2LTUuMDNoLjA5bDEuNTgsNS4wM0gyNS43NFoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik00My44MiwzMS40cS0uMjYtLjUzLS42Ni0uODd0LS44Ni0uNS0uODctLjE2di0uMTFjLjI4LDAsLjU2LS4wNy44Mi0uMTdxLjM5LS4xNi43LS40Ny4zMS0uMzIuNDktLjguMTktLjQ4LjE5LTEuMTksMC0uNy0uMjItMS4yOC0uMjItLjU5LS42NC0xLS40Mi0uNC0xLjAzLS42My0uNi0uMjItMS4zNi0uMjJoLTUuNjZ2MTIuMjNoNi4yMXEuNjgsMCwxLjI2LS4yNy41OC0uMjcsMS0uNzQuNDItLjQ4LjY2LTEuMTIuMjMtLjY0LjIzLTEuMzdRNDQuMDgsMzEuOTQsNDMuODIsMzEuNFpNMzcuMDMsMjUuOTZoMi44NnEuNjMsMCwuOTguMzQuMzUuMzQuMzUuOTZ2LjU0cTAsLjYxLS4zNS45Ni0uMzUuMzQtLjk4LjM0aC0yLjg2VjI1Ljk2Wk00MS42NiwzMi45NHEwLC42NS0uMzcuOTktLjM2LjM0LTEuMDMuMzRoLTMuMjN2LTMuMjhoMy4yM3EuNjcsMCwxLjAzLjM1LjM3LjM1LjM3LDFWMzIuOTRaIi8+CiAgICAgIDwvZz4KICAgICAgPGc+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDkuMTQsNy4zMWMtLjE2LS4wMy0uMzQtLjA2LS41LS4wOS0uMzUuNTctMS40MiwyLjcxLTEuNDIsMi43MSwwLDAsLjg0LjIxLjk4LjI0cS43Ny0xLjM5LDEuNi0yLjc0QzQ5LjU4LDcuMzksNDkuMzcsNy4zNSw0OS4xNCw3LjMxWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTUzLjExLDIuNjRxLjQ5LS42NSwxLjAxLTEuMjlzLS4wMiwwLS4wMywwYy0uMTIuMDItLjI3LjA3LS40LjExLS4yNi4wOC0uNTguMTctLjg1LjI1LS4xNS4wNS0uMjQuMDYtLjM1LjEyLS4wNi4wMy0uMDMuMDYuMDQuMTRDNTIuNjksMi4xNiw1Mi44OSwyLjM5LDUzLjExLDIuNjRaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTQuMzgsNC4zOHMuMDYtLjA4LjA5LS4xMnExLjU5LTIuMTIsMy4zNy00LjA4Yy0uMTYtLjA1LS4yOS0uMS0uNDItLjEyLS4xNywwLS4zMS4xNC0uNDQuMjUtLjA4LjA2LS4xNi4xMy0uMjQuMTktLjEyLjA5LS4yMS4xMi0uMzUuMTYtLjEyLjA0LS4yNC4wNy0uMzYuMTEtLjA3LjAyLS4xNS4wNC0uMjMuMDZxLTEuMDYsMS4yNS0yLjA1LDIuNTZ0LTEuNzcsMi40NnEtLjA2LjA4LS4xMi4xNy0xLjU4LDIuMzQtMi45Myw0LjgzYy4xNC4yMi4yNi40NS4zNy42OS4wNy4xNS4xOC4yOC4yOS40MS45Ni0xLjgzLDIuMDMtMy42LDMuMTktNS4zMVE1My41NSw1LjQ5LDU0LjM4LDQuMzhaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTkuNzcsMS4xMmMtLjE3LS4xMi0uMzMtLjIzLS40OS0uMzQtLjEyLS4wOC0uMjYtLjE3LS4zOS0uMjN0LS4wNi0uMDNjLTEuOTEsMi4wOC0zLjY3LDQuMzItNS4yNSw2LjY1LTEuMjQsMS44NC0yLjM4LDMuNzUtMy40LDUuNzIuMDMuMDQuMDcuMDguMS4xMy4wNi4wOC4xMS4xNy4xNi4yNi4xMi4xOS4yNS4zNy4zNi41Ni4wMy4wNC4wNS4wOC4wNy4xMiwxLjA3LTIuMTMsMi4yOC00LjIsMy42Mi02LjE3QzU2LjA3LDUuNDQsNTcuODQsMy4yMSw1OS43NywxLjEyWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTYxLjQ4LDIuMzJjLS4zMi0uMjItLjYyLS40NC0uOTEtLjY0LTEuOTMsMi4wOC0zLjcsNC4zMS01LjI4LDYuNjUtMS40MywyLjExLTIuNzEsNC4zMi0zLjgzLDYuNjEuMDQuMDMuNjQuOTQuNzMsMS4wMywxLjE1LTIuNDQsMi41LTQuNzksNC4wMS03LjAzQzU3Ljc4LDYuNjEsNTkuNTUsNC4zOCw2MS40OCwyLjMyWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTYzLjE4LDMuNTJjLS4zLS4yMi0uNjEtLjQzLS45MS0uNjQtMS45MywyLjA2LTMuNyw0LjI3LTUuMjcsNi42LTEuNiwyLjM3LTMuMTgsNS4wMi00LjM3LDcuNjEuMjIuNC41OSwxLjUzLjYxLDEuNTcsMS4yNy0yLjk5LDIuODUtNS44Nyw0LjY3LTguNTZDNTkuNDgsNy43Nyw2MS4yNSw1LjU2LDYzLjE4LDMuNTJaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjQuODksNC43MmMtLjMtLjIxLS42LS40My0uOTEtLjY0LTEuOTMsMi4wMy0zLjcsNC4yMy01LjI3LDYuNTYtMS44MywyLjcxLTMuNDEsNS42MS00LjY4LDguNjJsLS4wMi4wNHMuMDIsMCwuMDMuMDFjLjE1LjA3LjI4LjEzLjQyLjIxLjA0LjAyLjA4LjA1LjEzLjA5LjEuMDkuMjMuMTguMzUuMjYsMCwwLC4wMSwwLC4wMi4wMXEuMDQtLjA5LjA4LS4xOWMxLjI1LTIuOTQsMi43OS01Ljc4LDQuNTgtOC40NEM2MS4xOCw4Ljk0LDYyLjk1LDYuNzQsNjQuODksNC43MloiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02MS4zMywxMi40YzEuNTYtMi4zMSwzLjMzLTQuNDksNS4yOC02LjUtLjItLjE0LS40LS4yNy0uNTctLjM4cS0uMTctLjEyLS4zNS0uMjVjLTEuOTQsMi4wMi0zLjcxLDQuMjEtNS4yNyw2LjUyLTEuNzYsMi42LTMuMjcsNS4zOS00LjQ5LDguMjdxLS4xMy4zMS0uMjYuNjJzLjAxLjAyLjAyLjAyYy4xOC4zLjMzLjcxLjM2Ljc5LjA2LjE5LjE2LjM5LjI2LjU4cS4zLS44LjYzLTEuNThDNTguMTMsMTcuNjcsNTkuNjEsMTQuOTUsNjEuMzMsMTIuNFoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02My4wNCwxMy41NmMxLjU2LTIuMzEsMy4zNC00LjQ4LDUuMy02LjQ3LS4yOC0uMTktLjYtLjQxLS45My0uNjMtMS45NCwyLTMuNzIsNC4xOC01LjI4LDYuNDgtMS42OCwyLjUtMy4xMyw1LjE2LTQuMyw3LjkzcS0uNTIsMS4yMy0uOTcsMi40OWwtLjEuMzFjLjAxLjI5LjA4Ljc5LjExLDEuMTEuMDIuMjYuMTksMS41NS4xOSwxLjU1LjQ5LTEuNzEsMS4wOS0zLjQsMS43OC01LjA0QzU5Ljk4LDE4LjYsNjEuNCwxNS45OSw2My4wNCwxMy41NloiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02NC43NSwxNC43MWMxLjU2LTIuMywzLjM1LTQuNDcsNS4zMS02LjQzcS4yNy0uMjcuNTUtLjU0Yy0uMS0uMDItLjIxLS4wMy0uMzEtLjA1LS4zMy0uMDYtLjcxLS4xMS0xLjA0LS4xNi0yLjAxLDIuMDEtMy44Myw0LjIyLTUuNDIsNi41Ny0xLjYxLDIuMzgtMi45OSw0LjkzLTQuMTEsNy41Ny0uNzgsMS44Ni0xLjQ0LDMuNzgtMS45Nyw1LjczLjA4LjE0LjE2LjI3LjI2LjQuMTguMjUuMzcuNDEuNjQuNS41NC0yLjEyLDEuMjQtNC4xOSwyLjA4LTYuMkM2MS44MywxOS41Miw2My4xOCwxNy4wNCw2NC43NSwxNC43MVoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02Ni40NiwxNS44N2MxLjQ5LTIuMiwzLjE5LTQuMjYsNS4wNi02LjEzcTEtMSwyLjA2LTEuOTJzLTEuNjcuMjMtMS43NC4yNWMtLjA0LDAtLjc1LjU1LTEuMDkuODktMS45MywxLjkyLTMuNjcsNC4wNC01LjIsNi4yOS0xLjUzLDIuMjctMi44NSw0LjctMy45Miw3LjIyLS44NiwyLjA1LTEuNTcsNC4xNy0yLjEsNi4zMi4wNi4wNC4xMS4wNy4xNi4xMi4xLjA4LjIuMTUuMjkuMjQuMS4xLjE4LjE2LjI2LjI2LjA3LjA5LjE0LjI5LjIuMzcuNTMtMi4zLDEuMjktNC43LDIuMjEtNi44OEM2My42OCwyMC40NSw2NC45NywxOC4wOCw2Ni40NiwxNS44N1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02OC4xOCwxNy4wMmMxLjQtMi4wOCwzLjAyLTQuMDQsNC44LTUuODJxMS4xMi0xLjEyLDIuMzMtMi4xNWMtLjEzLS4xOS0uNTUtLjk4LS41NS0uOThxLTEuMzMsMS4xMi0yLjU1LDIuMzVjLTEuODQsMS44My0zLjUsMy44NC00Ljk0LDUuOTgtMS40NywyLjE3LTIuNzIsNC40OC0zLjczLDYuODgtMS4wNCwyLjQ0LTEuODMsNC45OS0yLjM2LDcuNTksMCwwLC41OSwxLjQ3LjY3LDEuNjIuMDQuMDcuMDguMTUuMTEuMjJxLjEzLS44MS4yOS0xLjYyYy41Mi0yLjUyLDEuMjktNS4wMSwyLjMtNy4zOUM2NS41MywyMS4zNyw2Ni43NSwxOS4xMiw2OC4xOCwxNy4wMloiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02OS44OSwxOC4xN2MxLjMzLTEuOTcsMi44Ni0zLjgzLDQuNTUtNS41MnExLjM1LTEuMzUsMi44NC0yLjU2Yy0uMDktLjE4LS41NC0uOTctLjU0LS45N3EtMS42MSwxLjMtMy4wOCwyLjc2Yy0xLjczLDEuNzMtMy4zMSwzLjY1LTQuNjgsNS42OC0xLjM5LDIuMDUtMi41OCw0LjI0LTMuNTQsNi41Mi0uOTgsMi4zMi0xLjc0LDQuNzQtMi4yNCw3LjIxcS0uMjYsMS4yOS0uNDQsMi42Yy4wOC4wNy4xNy4xMy4yNS4xOS4xMS4wOC4yMS4xNy4zLjI2LjE4LjE1LjM0LjMyLjQ0LjUzLjEyLTEuMTMuMy0yLjI1LjUzLTMuMzYuNDktMi40LDEuMjItNC43NSwyLjE3LTdDNjcuMzgsMjIuMyw2OC41NCwyMC4xNyw2OS44OSwxOC4xN1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03MS42LDE5LjMzYzEuMjYtMS44NywyLjcxLTMuNjIsNC4zLTUuMjJxMS4yNS0xLjI0LDIuNjItMi4zNnMuMDMtLjE0LjAxLS4xN2MtLjA0LS4xMy0uNC0uMTMtLjUzLS4xOS0uMjItLjA5LS4yNy0uMjMtLjMxLS4zOXEtMS4zNCwxLjExLTIuNTcsMi4zNGMtMS42NCwxLjY0LTMuMTMsMy40NS00LjQzLDUuMzctMS4zMSwxLjk0LTIuNDQsNC4wMi0zLjM1LDYuMTctLjkzLDIuMi0xLjY0LDQuNDktMi4xMiw2LjgyLS4zMSwxLjU1LS40MiwyLjYtLjUzLDQuMTguMzMuMi41Ni4zNi44NS41OSwwLS4zMi4yMi0xLjk4LjI0LTIuMTQuMDItLjE2LjI4LTEuNTkuNDUtMi40MS40Ni0yLjI2LDEuMjItNC40OCwyLjEyLTYuNjFDNjkuMjMsMjMuMjIsNzAuMzMsMjEuMjEsNzEuNiwxOS4zM1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03My4zMSwyMC40OGMxLjE5LTEuNzUsMi41NS0zLjQxLDQuMDUtNC45MS44NS0uODUsMS43NS0xLjY1LDIuNjgtMi40LS4xMy0uMDctLjI1LS4xNS0uMzctLjI0LS4xNi0uMTItLjU1LS40My0uNTUtLjQzcS0xLjMyLDEuMDgtMi41NCwyLjNjLTEuNTUsMS41NS0yLjk2LDMuMjUtNC4xOCw1LjA3LTEuMjQsMS44My0yLjMsMy43OS0zLjE2LDUuODItLjg3LDIuMDYtMS41NSw0LjIzLTIsNi40M3EtLjI1LDEuMjYtLjQyLDIuNTVjLjM2LjA1LjgyLjExLDEuMDkuMS4zOC0yLjk3LDEuMTctNS44NywyLjM0LTguNjZDNzEuMDgsMjQuMTUsNzIuMTEsMjIuMjUsNzMuMzEsMjAuNDhaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNzUuMDIsMjEuNjRjMS4xMS0xLjY1LDIuMzktMy4yLDMuOC00LjYxcS44LS44LDEuNjYtMS41NHMtLjAyLS4wNi0uMDMtLjA4Yy0uMDMtLjE0LS4yMy0uNDQtLjEtLjU5LjA1LS4wNS4xOC0uMDUuMjUtLjE0LjA2LS4wNi4wNy0uMTUuMDctLjIzLS4wMy0uMTctLjEyLS4yNy0uMjEtLjM4cS0xLjI3LDEuMDMtMi40MiwyLjE4Yy0xLjQ1LDEuNDYtMi43OCwzLjA2LTMuOTMsNC43Ny0xLjE2LDEuNzItMi4xNiwzLjU2LTIuOTcsNS40Ny0xLjEyLDIuNjUtMS44Nyw1LjQyLTIuMjUsOC4yNi4xNywwLC4zNCwwLC41MSwwLC4yLDAsLjQxLS4wMi42LjAyLjM2LTIuNywxLjA5LTUuMzMsMi4xNS03Ljg1QzcyLjkzLDI1LjA4LDczLjksMjMuMyw3NS4wMiwyMS42NFoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03Ni43MywyMi43OWMxLjA0LTEuNTQsMi4yMy0yLjk4LDMuNTUtNC4zcS41OC0uNTgsMS4xOS0xLjEycy0uMDItLjA2LS4wMy0uMWMtLjA2LS4xNC0uMDctLjI5LS4xMi0uNDMtLjA1LS4xOS0uMTYtLjMtLjMtLjQydC0uMDctLjA2cS0uNzUuNjUtMS40NSwxLjM1Yy0xLjM2LDEuMzctMi42LDIuODctMy42OCw0LjQ2LTEuMDksMS42MS0yLjAyLDMuMzQtMi43OCw1LjEyLTEuMDUsMi41LTEuNzYsNS4wOS0yLjExLDcuNzYuMzcuMDUuNzMuMSwxLjEuMTIuMzMtMi41NiwxLjAxLTUuMDUsMi4wMy03LjQ1Qzc0Ljc4LDI2LDc1LjY4LDI0LjM0LDc2LjczLDIyLjc5WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTc4LjQ0LDIzLjk0Yy45Ny0xLjQzLDIuMDgtMi43NywzLjMtMy45OXEuNjgtLjY4LDEuNDEtMS4zMWMtLjA1LS4xMi0uMzEtLjEyLS40Mi0uMTItLjExLDAtLjIzLjAxLS4zNC0uMDItLjA5LS4wNC0uMTgtLjEtLjI2LS4xNi0uMDUtLjA0LS4xLS4wOS0uMTQtLjE0cS0uNTMuNDctMS4wMy45N2MtMS4yNywxLjI3LTIuNDIsMi42Ny0zLjQzLDQuMTYtMS4wMSwxLjUtMS44OCwzLjEtMi41OSw0Ljc3LS45NSwyLjI2LTEuNiw0LjYyLTEuOTQsNy4wNS4xMS4wNy43LjQxLDEuMDMuNjEuMy0yLjQ5Ljk1LTQuOTEsMS45My03LjI0Qzc2LjYzLDI2LjkzLDc3LjQ3LDI1LjM5LDc4LjQ0LDIzLjk0WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTgwLjE2LDI1LjFjLjg5LTEuMzIsMS45MS0yLjU2LDMuMDQtMy42OXEuNTItLjUyLDEuMDctMS4wMWMtLjItLjI1LS4zOC0uNDctLjUxLS42My0uMDYtLjA3LS4wOS0uMTYtLjEyLS4yNSwwLDAsMC0uMDEsMC0uMDJxLS42My41NS0xLjIyLDEuMTNjLTEuMTgsMS4xOC0yLjI1LDIuNDctMy4xOCwzLjg1LS45NCwxLjM5LTEuNzQsMi44OC0yLjM5LDQuNDItLjgsMS44Ny0xLjM2LDMuODEtMS42OSw1LjguMDUtLjA5LjExLS4xNi4xNy0uMjQuNC0uNTIuNzYtMS4wNiwxLjI5LTEuNDJxLjQ3LTEuOSwxLjI0LTMuNzFDNzguNDgsMjcuODUsNzkuMjYsMjYuNDMsODAuMTYsMjUuMVoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04NS41OCwyMS45OXMtLjA0LS4wNS0uMDYtLjA4Yy0uMTctLjIxLS40LS40OC0uNjMtLjc3cS0uNTIuNDYtMS4wMS45NWMtMS4wOCwxLjA5LTIuMDcsMi4yOC0yLjkyLDMuNTUtLjg3LDEuMjgtMS42MSwyLjY0LTIuMjEsNC4wNnEtLjU3LDEuMzUtLjk3LDIuNzVjLjItLjA5LjM5LS4xOC41OC0uMjcuMDctLjAzLjE0LS4wNS4yMi0uMDcuMTQtLjAyLjMtLjA0LjQ3LS4wNnEuMzEtLjk3LjcxLTEuOTJjMS4xNS0yLjcyLDIuOC01LjE2LDQuOS03LjI2UTg1LjExLDIyLjQyLDg1LjU4LDIxLjk5WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTg3Ljk5LDIyLjY2czAsMCwwLDBjLS40NC0uMS0uOTItLjIxLTEuMzYtLjNxLS42Ny41Ny0xLjI5LDEuMTljLTIuMDEsMi4wMS0zLjU5LDQuMzUtNC42OSw2Ljk2cS0uMy43MS0uNTUsMS40NC42MS0uMDUsMS4yMS0uMTMuMTctLjQ0LjM1LS44OWMxLjA1LTIuNDcsMi41NS00LjY5LDQuNDYtNi42UTg3LjAxLDIzLjQzLDg3Ljk5LDIyLjY2WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTkwLjcsMjMuMjdzLS4wMywwLS4wNS0uMDFjLS4xOC0uMDQtLjQzLS4xLS42MS0uMTQtLjI2LS4wNi0uNTQtLjEyLS44MS0uMThxLTEuMjkuOTMtMi40MywyLjA3Yy0xLjgyLDEuODItMy4yNSwzLjk0LTQuMjUsNi4zcS0uMDcuMTctLjE0LjM1Yy40MS0uMDcuODItLjE1LDEuMjMtLjIzLjAyLDAsLjA0LS4wMS4wNi0uMDIuOTQtMi4wOSwyLjI0LTMuOTksMy44Ny01LjYyUTg5LjAxLDI0LjM1LDkwLjcsMjMuMjdaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNOTIuMzEsMjQuNDNjLS4xMS0uMi0uMjgtLjQ4LS40NC0uNzUtMS4zMS43Ny0yLjUyLDEuNy0zLjYxLDIuNzktMS4zNywxLjM3LTIuNDksMi45Mi0zLjM0LDQuNjMuNS0uMTcsMS4wMi0uMzUsMS41NC0uNTMuNzEtMS4yMSwxLjU3LTIuMzIsMi41Ny0zLjMyLjk4LS45OCwyLjA2LTEuODIsMy4yMy0yLjUycS4wMi0uMDcuMDQtLjEzQzkyLjMyLDI0LjUzLDkyLjM0LDI0LjQ5LDkyLjMxLDI0LjQzWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTg3Ljk0LDMwLjA1cS40MS0uMTUuODEtLjI5Yy40NC0uMTYuODEtLjI4LDEuMTItLjM5cS4zLS4zNC42Mi0uNjZ0Ljc1LS43Yy4xMy0uNDIuMjYtLjg4LjQ2LTEuNDcuMDMtLjEyLjA3LS4yNS4xMS0uMzdxLTEuMTEuNzgtMi4wOSwxLjc2UTg4LjczLDI4LjkyLDg3Ljk0LDMwLjA1WiIvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=" alt="جاب"></div><h2>لوحة متابعة المسح الميداني الشامل</h2><p>جارٍ تحميل المؤشرات…</p></div></div></div>
+<script>window.__GAP_LOGOS__ = {"council": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTkyMi45OCA1NjEuMjEiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuY2xzLTEgewogICAgICAgIGZpbGw6IG5vbmU7CiAgICAgIH0KCiAgICAgIC5jbHMtMiB7CiAgICAgICAgZmlsbDogI2ZmZjsKICAgICAgfQoKICAgICAgLmNscy0zIHsKICAgICAgICBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgpOwogICAgICB9CiAgICA8L3N0eWxlPgogICAgPGNsaXBQYXRoIGlkPSJjbGlwcGF0aCI+CiAgICAgIDxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMzU4LjgiIHk9IjUxNS4yOSIgd2lkdGg9IjY2NC41NSIgaGVpZ2h0PSIyMy42Ii8+CiAgICA8L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8Zz4KICAgIDxyZWN0IGNsYXNzPSJjbHMtMiIgeD0iMTEyLjc4IiB5PSIxNDcuNDIiIHdpZHRoPSIyMC42NCIgaGVpZ2h0PSIxOC4wNiIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSIxNDEuNDIiIHk9IjE0Ny40MiIgd2lkdGg9IjIwLjY0IiBoZWlnaHQ9IjE4LjA2Ii8+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xMTMuODksMjM2LjU3aDgzLjU3di03MS4wOGgtMTkuOTR2NTMuODhoLTU3LjU5cS0yMS4wNywwLTIxLjA5LTE5LjM0di0xMS42MWgtMjAuMDV2MTQuNzZjMCw5LjU1LDIuOCwxNy41MSw4LjQ4LDIzLjg2QzkyLjg3LDIzMy4zOSwxMDEuNzksMjM2LjU3LDExMy44OSwyMzYuNTdaIi8+CiAgICA8cmVjdCBjbGFzcz0iY2xzLTIiIHg9IjM0NC4wNyIgeT0iMjQ5LjE5IiB3aWR0aD0iMjAuNjQiIGhlaWdodD0iMTguMDUiLz4KICAgIDxyZWN0IGNsYXNzPSJjbHMtMiIgeD0iMzE1LjQzIiB5PSIyNDkuMTkiIHdpZHRoPSIyMC42MSIgaGVpZ2h0PSIxOC4wNSIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMzI3LjA0LDIzNi41N2M0LjU3LDAsOC43OC0uOTQsMTIuNTQtMi44NiwzLjc2LTEuOTIsNi44OS00LjU5LDkuMzYtOC4wNCwzLjI0LDQuMDIsNi43MSw2LjgyLDEwLjMyLDguMzlxNS40OCwyLjM4LDE0LjQ5LDIuNTFoMzQuMjV2LTcxLjA4aC0xOS45MXY1My44OGgtMTQuMzRjLTUuNTcsMC05LjYyLS40MS0xMi4zNS0xLjIyLTIuNjUtLjgxLTUuMDEtMi4zNi03LjE1LTQuNjQuNTEtMi41OC43NC01LjA3Ljc0LTcuNDd2LTQxLjk5aC0yMC4wNnYzOC44NGMwLDQuOTgtMS40LDguOTYtNC4xMywxMS45Ni0yLjY5LDMuMDItNS45Nyw0LjUyLTkuOCw0LjUyaC03MS42N2MtMy42MSwwLTYuMzQtMS4wMi04LjIyLTMuMDgtMS44OC0yLjA1LTIuNzctNS41Ny0yLjc3LTEwLjUzdi03OC45OGgtMjAuMDl2ODIuMTRjMCw4LjQsMi4xOCwxNS4xMSw2LjQ1LDIwLjEycTYuNDIsNy41MywxOC42Niw3LjUzSDMyNy4wNFoiLz4KICAgIDxyZWN0IGNsYXNzPSJjbHMtMiIgeD0iMzg3LjY1IiB5PSIxMzUuMjQiIHdpZHRoPSIyMC42NCIgaGVpZ2h0PSIxOC4wNiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNNDkwLjU4LDE2Ni45M2MtMTIuNDYtMS45Mi0yMS45NC0yLjg4LTI4LjU0LTIuODgtNy43NCwwLTE0LjUyLDEuNTktMjAuNDIsNC43NHMtMTAuNDMsNy41Mi0xMy43MSwxMy4xcS00Ljg3LDguMzgtNC44NywxOC43MWMwLDcuMTcsMS41NSwxMy40OCw0LjUzLDE4LjkyLDIuOTksNS40NSw3LjE5LDkuNjUsMTIuNDYsMTIuNnE3Ljk3LDQuNDUsMTcuODUsNC40NWgyLjAzbDcuNzQtMTcuMmgtNi4zNGMtNS42MSwwLTkuOTYtMS42NC0xMi45OC00Ljk0LTIuOTktMy4zLTQuNS03LjgyLTQuNS0xMy41NXEwLTE5LjYzLDE3LjQ4LTE5LjYzYzIuOCwwLDUuODIuMzMsOS4yMS45OXY0OS40NmMwLDQuNjgtLjk2LDguMzktMi43MywxMS4xMS0xLjg0LDIuNzEtNC40OSw0Ljc4LTcuOTYsNi4xNi0zLjUsMS4zOC04LjE4LDIuNDUtMTQuMTIsMy4yM2w4LDE3LjkxcTExLjc4LTEuODgsMTkuNzMtNS44dDEyLjUzLTExLjk3LDQuNjEtMjEuMzZWMTY2LjkzWiIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSI2NDYuMjIiIHk9IjEzNS4yNCIgd2lkdGg9IjIwLjY0IiBoZWlnaHQ9IjE4LjA2Ii8+CiAgICA8cmVjdCBjbGFzcz0iY2xzLTIiIHg9IjY3NC44NyIgeT0iMTM1LjI0IiB3aWR0aD0iMjAuNjgiIGhlaWdodD0iMTguMDYiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTY1My4yMywyMzYuNTdjNC41NywwLDguNzctLjk0LDEyLjUzLTIuODYsMy43Ni0xLjkyLDYuOTMtNC41OSw5LjQtOC4wNCwzLjI4LDQuMDIsNi43MSw2LjgyLDEwLjM2LDguMzksMy42MiwxLjU4LDguNDQsMi40MSwxNC40NSwyLjUxaDM0LjI1di0xMDkuNzloLTE5LjkxdjkyLjU5aC0xNC4zNGMtNS41MywwLTkuNjUtLjQxLTEyLjMxLTEuMjItMi42OS0uODEtNS4wOS0yLjM2LTcuMTUtNC42NC40NC0yLjU4LjctNS4wNy43LTcuNDd2LTQxLjk5aC0yMC4wOXYzOC44NHEwLDcuNDYtNC4wOSwxMS45NmMtMi43LDMuMDItNi4wMSw0LjUyLTkuODEsNC41MmgtMTIuOWMtLjE0LDAtLjE3LjExLS4yOS4xMy0uMS0uMDEtLjA1LS4xMy0uMTYtLjEzLTcuOTIsMC0xNC4xOS0uMzctMTguNzYtMS4xNSw0LjU3LTMuODEsOC4xOC04LjE0LDEwLjkxLTEyLjk3cTMuOTgtNy4yMiwzLjk4LTE0LjI1YzAtNS4wNy0xLjc3LTkuOS01LjM4LTE0LjQ5cS01LjM2LTYuODYtMTQuMzgtMTEuMWMtNi4wNC0yLjgyLTEyLjQ2LTQuMjMtMTkuMzUtNC4yMy01LjcyLDAtMTEuMzkuNzktMTYuOTIsMi4zN3EtOC4zLDIuMzUtMTkuMzYsNy4xbC00LjQ2LDE4LjYyYzcuNzQsMTIuODEsMTQuMzgsMjIuMzYsMTkuOCwyOC42OHEtOC40NiwxLjQxLTI0LjUyLDEuNDJzLS4wMS4wNC0uMDQuMDRjLS4wNSwwLS4wNS0uMDQtLjEtLjA0aC0yLjg4Yy0zLjYxLDAtNi4zNC0xLjAyLTguMjItMy4wOC0xLjg4LTIuMDUtMi43Ny01LjU3LTIuNzctMTAuNTN2LTc4Ljk4aC0yMC4wOXY4Mi4xNGMwLDguNCwyLjE4LDE1LjExLDYuNDUsMjAuMTJzMTAuNTEsNy41MywxOC42Niw3LjUzaDguODVjLjA1LDAsLjA1LS4wNS4xLS4wNS4wMywwLC4wMS4wNS4wNC4wNSwxNy45OSwwLDMzLjkyLTEuNzcsNDcuODktNS4yOXExNy42NCw1LjI4LDQwLjU1LDUuMjljLjExLDAsLjA2LS4xMi4xNi0uMTMuMTIuMDIuMTUuMTMuMjkuMTNINjUzLjIzWk02MDQuNDIsMjA2Ljc2Yy0zLjY5LDMuODItOC4wNCw2Ljk5LTEzLjEzLDkuNDZxLTYuMy01LjczLTEyLjYtMTQuMTJ0LTEwLjE4LTE1Ljk5cTEyLjUtNS41OCwyMS4yNC01LjU4YzUuNiwwLDEwLjM5LDEuMjcsMTQuMywzLjgsMy45MSwyLjU0LDUuOSw1Ljk1LDUuOSwxMC4yNVM2MDguMTEsMjAyLjk0LDYwNC40MiwyMDYuNzZaIi8+CiAgICA8cmVjdCBjbGFzcz0iY2xzLTIiIHg9Ijc1OC41OSIgeT0iMTI2Ljc4IiB3aWR0aD0iMjAuMDUiIGhlaWdodD0iMTA5Ljc5Ii8+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xMjIzLjk4LDIzNi41N2g2Ny40NnE4LjYzLTIyLjQ4LDguNjMtMzUuOTcsMC0xMC4zMS00Ljg2LTE4LjcxdC0xMy43Mi0xMy4xLTIwLjQyLTQuNzRxLTkuODUsMC0yOC41LDIuODh2NTIuNDRoLTguNTljLTMuMTcsMC02LjM0LS45NC05LjU1LTIuODYtMy4yLTEuOTItNS40Mi00LjUzLTYuNjctNy44OWwtNy43NC0xOS43OGMtMi45NS03LjYzLTcuODItMTMuNjctMTQuNTMtMTguMTJxLTEwLjEyLTYuNjYtMjMuNzQtNi42Ny0xNC4zMiwwLTI2Ljc2LDYuNmw3LjMsMTYuMzNjNC45NC0yLjM4LDEwLjQ3LTMuNTcsMTYuNDgtMy41Nyw1LjQyLDAsMTAuMTMsMS4yNSwxNC4wNCwzLjc5cTUuODYsMy43OSw4Ljc0LDEwLjgybDYuNiwxNS45MXEtOC42MywzLjI5LTE3LjI2LDQuMzdjLTUuODIuNzItMTIuMzEsMS4wNy0xOS42MSwxLjA3aC0yNS4zNmMtNi4zOCwwLTExLjAyLTEuNzctMTMuODYtNS4yOS41NS0yLjU4LjgxLTUuMjYuODEtOC4wNHYtNzkuMjZoLTIwLjA2djc2LjExYzAsNC45OC0xLjMyLDguOTYtNC4wNSwxMS45Ni0yLjczLDMuMDItNi4wMSw0LjUyLTkuODEsNC41MmgtNTguNzZjLTUuMzgsMC05LjQ0LS40My0xMi4yLTEuMjktMi43Ny0uODUtNS4yOC0yLjQ0LTcuNDUtNC43Mi41NS0zLjA2Ljg1LTUuNDkuODUtNy4zMnYtNDYuNThoLTIwLjA2djQzLjQzYzAsNS41NS0xLjI1LDkuNjgtMy43MiwxMi40LTIuNDcsMi43MS01LjY0LDQuMDgtOS40OCw0LjA4cy03LjQ0LTEuMTMtMTAuNjktMy4zNmMtMy4xNy0yLjI1LTQuNzktNS41My00Ljc5LTkuODJ2LTQwLjdoLTIwLjA1djM3LjRjMCw0Ljk4LTEuMzcsOC45Ni00LjA2LDExLjk2LTIuNzMsMy4wMi02LjA1LDQuNTItOS44NCw0LjUyaC05LjAzdi01My44OGgtMjAuMDZ2NzkuNTRoLTE2Ljc3cS0yMS4wNywwLTIxLjA1LTE5LjM2di0yNC43OWgtMjAuMXYyNy45NmMwLDkuNTUsMi44NCwxNy40OCw4LjQ1LDIzLjc4LDUuNjcsNi4zLDE0LjUyLDkuNDYsMjYuNjksOS40Nmg0Mi44NHYtMjUuNTFoMTUuMDRjOC42MiwwLDE1LjU1LTMuMTksMjAuOTQtOS42MSwyLjY1LDMuMTcsNS45Myw1LjU1LDkuOCw3LjE3LDMuODcsMS42Miw5LjA3LDIuNDQsMTUuNTYsMi40NHE3LjQxLDAsMTMuNzEtMy4wMWM0LjEzLTIuMDEsNy41Mi00Ljc3LDEwLjIyLTguMzEsMy4zNSw0LjIsNi44NSw3LjExLDEwLjU0LDguNzMsMy42NSwxLjY1LDguNTksMi40OSwxNC43MSwyLjU5aDY0LjczYzguNjMsMCwxNS40OS0zLjA1LDIwLjY1LTkuMTcsMi45NSwzLjA2LDYuMzQsNS4zNSwxMC4wMyw2Ljg4LDMuNzYsMS41Myw3LjE5LDIuMjksMTAuMzIsMi4yOWgyNS4zNmM3LjMsMCwxNC43OS0uODksMjIuNTMtMi42NHExMS42MS0yLjY1LDIwLjktNy42N1ExMjA0LjA2LDIzNi41NywxMjIzLjk4LDIzNi41N1pNMTI1Mi42MywxODIuMjRjMy4xMy0uNjYsNi4yMy0uOTksOS4xOC0uOTlxMTcuNDcsMCwxNy40NywxOS42M2MwLDUuNzMtLjk2LDExLjkxLTIuODgsMTguNDloLTIzLjc3VjE4Mi4yNFoiLz4KICAgIDxyZWN0IGNsYXNzPSJjbHMtMiIgeD0iMTE1My4wNSIgeT0iMjQ5LjE5IiB3aWR0aD0iMjAuNjEiIGhlaWdodD0iMTguMDUiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTEwMy42LDMyOC45M2MyLjU0LTEuNiw2Ljg2LTIuMzksMTIuODctMi4zOXMxMy41Ni42OCwyMi42MywyLjA2bC41NS0xNS4xM3EtMTUuNTMtMy43NC0yNy4zOS0zLjczYy0xMy42NCwwLTIzLjA0LDMuNTYtMjguMTMsMTAuNjhxLTcuNjMsMTAuNjQtNy42MywzNy43NSwwLDEyLjk0LDEuNTIsMjEuNDdjLjk5LDUuNjgsMi44MywxMC42NCw1LjQ5LDE0Ljg2LDIuNjUsNC4yMiw2LjM0LDcuMjgsMTAuOTgsOS4yMSw0LjcyLDEuOTIsMTAuOTUsMi45LDE4LjczLDIuOXMxNi41OS0xLjA3LDI2LjI5LTMuMTdsLS40MS0xNS41NHEtMTIuODMsMS45MS0yNC4xNSwxLjkydC0xNS4xNS02LjI3LTMuNzYtMjIuNDljMC0xMC44Mi41OS0xOC40NywxLjg1LTIyLjk3UzEwMS4wNiwzMzAuNTUsMTAzLjYsMzI4LjkzWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTgwLjI0LDMzNC41MnEtMTcuMDgsMC0yNC4zNiw5LjQyYy00Ljg3LDYuMjgtNy4yNywxNS4xMS03LjI3LDI2LjQ4cTAsMzYuMTcsMzEuNjMsMzYuMTl0MzEuNjMtMzYuMTlxMC0xNy4wNi03LjMtMjYuNDhRMTk3LjI4LDMzNC41MSwxODAuMjQsMzM0LjUyWk0xOTAuMzQsMzg1Ljk2Yy0xLjg4LDMuMy01LjIzLDQuOTYtMTAuMSw0Ljk2cy04LjI1LTEuNjYtMTAuMS00Ljk2Yy0xLjkxLTMuMy0yLjg0LTguNDgtMi44NC0xNS41NHMuOTMtMTIuMiwyLjg0LTE1LjQxYzEuODUtMy4yLDUuMjQtNC44MSwxMC4xLTQuODFzOC4yMiwxLjYxLDEwLjEsNC44MWMxLjg4LDMuMjEsMi44MSw4LjM1LDIuODEsMTUuNDFTMTkyLjIyLDM4Mi42NiwxOTAuMzQsMzg1Ljk2WiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMjUzLjM4LDMzNC41MnEtMTcuMDMsMC0yNC4zMyw5LjQydC03LjMsMjYuNDhxMCwzNi4xNywzMS42MywzNi4xOSwzMS42OSwwLDMxLjY3LTM2LjE5LDAtMTcuMDYtNy4zLTI2LjQ4QzI3Mi45MiwzMzcuNjUsMjY0Ljc4LDMzNC41MiwyNTMuMzgsMzM0LjUyWk0yNjMuNTIsMzg1Ljk2Yy0xLjg4LDMuMy01LjI3LDQuOTYtMTAuMTQsNC45NnMtOC4xOC0xLjY2LTEwLjEtNC45NmMtMS44NC0zLjMtMi44LTguNDgtMi44LTE1LjU0cy45Ni0xMi4yLDIuOC0xNS40MWMxLjkyLTMuMiw1LjI0LTQuODEsMTAuMS00LjgxczguMjYsMS42MSwxMC4xNCw0LjgxYzEuODgsMy4yMSwyLjg0LDguMzUsMi44NCwxNS40MVMyNjUuNCwzODIuNjYsMjYzLjUyLDM4NS45NloiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTMzMi41LDMzNC41MmMtNC41LDAtOS43LDEuNzktMTUuNjcsNS4zNnYtMy43MmgtMTguMjl2OTcuNjdoMTguNDR2LTI4LjMzbDEuNjYuMjhxNS4xOS44Myw5LjczLjgzYzExLjEzLDAsMTkuMS0yLjYsMjMuOTYtNy43OHM3LjMtMTQuNDMsNy4zLTI3LjcyLTIuMjEtMjIuNzMtNi42My0yOC4yOFEzNDYuNDEsMzM0LjUxLDMzMi41LDMzNC41MlpNMzM3Ljk1LDM4NS45NmMtMS45OSwzLjEyLTUuNiw0LjY5LTEwLjkxLDQuNjlxLTMuODcsMC0xMC4wNi0uODN2LTM2LjA0bDEuNjYtLjdjMy40Ni0xLjM3LDYuOTMtMi4wNywxMC4zMi0yLjA3cTExLjk0LDAsMTEuOTQsMTguOTlDMzQwLjksMzc3LjUyLDMzOS45NCwzODIuODUsMzM3Ljk1LDM4NS45NloiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTQwMC4zMywzMzQuNTJxLTMwLjQxLDAtMzAuMzgsMzYuOTksMCwxOC41OCw3LjAxLDI2Ljg0YzQuNjgsNS40OSwxMi4xNiw4LjI2LDIyLjU2LDguMjYsOC41NSwwLDE4LjA2LTEuMjksMjguNjEtMy44NWwtLjMtMTMuNjMtMy44My40MWMtNi43MS41NS0xNC4zMS44My0yMi44Ni44My00LjAyLDAtNy4xMS0uOTQtOS4yNS0yLjgyLTIuMTgtMS44OC0zLjI4LTQuOTQtMy4zNi05LjE0aDQwLjQxbDEuNC0xMi44MlE0MzAuMzQsMzM0LjUyLDQwMC4zMywzMzQuNTJaTTM4OC4zOSwzNjQuMzZjLjA3LTUuMzEsMS4wMy05LjA5LDIuOC0xMS4zNCwxLjc3LTIuMjUsNC44Ni0zLjM3LDkuMjEtMy4zN3M3LjQxLDEuMDcsOS4xNSwzLjIzYzEuNzcsMi4xNSwyLjYxLDUuOTksMi42MSwxMS40OEgzODguMzlaIi8+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik00NjEuODIsMzM2LjE2aC0xOC4yOHY2OC43OWgxOC40M3YtNDYuMDhsMi43Ni0uOThjNS4zNS0xLjY0LDExLjY5LTMuMjQsMTkuMTQtNC44MXYtMTguNTZjLTcuMDEsMS4zNi0xNC4zMSw0LjM1LTIyLjA1LDguOTRWMzM2LjE2WiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNNTQ3LjQyLDM4Ni4yNHYtMjguNjFjMC04LjA3LTEuOTktMTMuOTUtNS44Ni0xNy42Mi0zLjg3LTMuNjctMTAuMjgtNS40OS0xOS4xMy01LjQ5cy0xOC4xOCwxLjMyLTI3Ljk4LDMuOThsLjU1LDEyLjc5LDI1Ljg4LTEuMDljMi44LDAsNC44Ny41Miw2LjE5LDEuNTcsMS4yNiwxLjA3LDEuOTIsMywxLjkyLDUuODZ2NC4yNmwtMTQuNzQsMS4xMWMtOC4xNS41My0xNC4yMywyLjM2LTE4LjE0LDUuNDItMy45OCwzLjA3LTUuOTQsOC4yOS01Ljk0LDE1LjYzcTAsMjIuNTYsMjEuMzUsMjIuNTYsMTAuMjgsMCwyMC4yLTQuODNjMi44OCwxLjkzLDUuNjgsMy4yMSw4LjQ4LDMuODUsMi44LjY1LDYuNTIuOTgsMTEuMjEuOThsLjU1LTEzLjljLTEuNzMtLjM3LTIuOTEtMS0zLjQzLTEuODZDNTQ3Ljk0LDM4OS45OCw1NDcuNTcsMzg4LjQzLDU0Ny40MiwzODYuMjRaTTUyOC45OSwzODkuNDFsLTIuMDYuNTNjLTQuMTMsMS4xMS03Ljk3LDEuNjYtMTEuNDMsMS42NnEtNi43NSwwLTYuNzUtNy41NWMwLTUuMDUsMi41NS03LjgsNy43MS04LjI2bDEyLjUzLTEuMTFWMzg5LjQxWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNNTkxLjk5LDM5MC4wOWMtMS44NCwwLTMuMi0uNC00LjA5LTEuMjMtLjg1LS44My0xLjMyLTEuODEtMS40Ny0yLjk3LS4xNS0xLjE0LS4yMi0zLjEtLjIyLTUuODR2LTI4LjIxaDE2Ljkydi0xNS42OGgtMTYuOTJ2LTE5LjEyaC0xOC40NHYxOS4xMmgtOC4xMXYxNS42OGg4LjExdjI4LjYzcTAsMTQuOTksNC41NCwyMC41NXQxNi45Miw1LjU5YzMuMjEsMCw3Ljg5LS43LDE0LjA1LTIuMDdsLS44NS0xNC43Mkw1OTEuOTksMzkwLjA5WiIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSI2MTUuMTEiIHk9IjMwOC42NiIgd2lkdGg9IjE4LjQzIiBoZWlnaHQ9IjE4LjcxIi8+CiAgICA8cmVjdCBjbGFzcz0iY2xzLTIiIHg9IjYxNS4xMSIgeT0iMzM2LjE2IiB3aWR0aD0iMTguNDMiIGhlaWdodD0iNjguNzkiLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJjbHMtMiIgcG9pbnRzPSI2NzguMjYgMzg5LjI2IDY3NC4zOSAzODkuMjYgNjYzLjQgMzM2LjE2IDY0NC4xMiAzMzYuMTYgNjYwLjY0IDQwNC45NSA2OTIuMDEgNDA0Ljk1IDcwOC41MyAzMzYuMTYgNjg5LjggMzM2LjE2IDY3OC4yNiAzODkuMjYiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTc0NS4xMywzMzQuNTJxLTMwLjQxLDAtMzAuNDEsMzYuOTljMCwxMi4zOSwyLjM2LDIxLjMzLDcsMjYuODQsNC43Miw1LjQ5LDEyLjIxLDguMjYsMjIuNTcsOC4yNiw4LjU1LDAsMTguMDYtMS4yOSwyOC42LTMuODVsLS4yNS0xMy42My0zLjg3LjQxYy02LjY4LjU1LTE0LjMxLjgzLTIyLjgyLjgzLTQuMDIsMC03LjEyLS45NC05LjI2LTIuODItMi4xNy0xLjg4LTMuMzItNC45NC0zLjM5LTkuMTRoNDAuNDRsMS4zNy0xMi44MlE3NzUuMTEsMzM0LjUyLDc0NS4xMywzMzQuNTJaTTczMy4xNSwzNjQuMzZjLjA4LTUuMzEsMS4wNC05LjA5LDIuOC0xMS4zNCwxLjgxLTIuMjUsNC44Ny0zLjM3LDkuMjItMy4zN3M3LjQ1LDEuMDcsOS4xOCwzLjIzYzEuNzMsMi4xNSwyLjYyLDUuOTksMi42MiwxMS40OEg3MzMuMTVaIi8+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik04MTkuNDksMzYzLjA1Yy03LjM3LTEuMzMtMTEuOTgtMi4zNC0xMy43OS0zLjAycS0yLjY1LTEuMDItMi42NS0zLjcxdDEuOTktMy45MmMxLjMzLS44Myw0LjI4LTEuMjQsOC43Ny0xLjI0czEyLjU0Ljc0LDIzLjg5LDIuMmwuMy0xNS4yNy00LjU3LS44M3EtMTQuMDUtMi42LTIyLjEyLTIuNjEtMTEuNzMsMC0xOS4xNCw1LjU2Yy00Ljk3LDMuNzMtNy40MSw5LjIyLTcuNDEsMTYuNTJzMS43LDEyLjM3LDUuMiwxNS4yMWMzLjUxLDIuODMsOC44MSw0Ljg2LDE1Ljg5LDYuMDQsNy4xMiwxLjIsMTEuNSwyLjIxLDEzLjIsMy4wMiwxLjcuODMsMi41OCwyLjEyLDIuNTgsMy44NnMtLjgxLDMuMDYtMi40MywzLjkyLTQuNjUsMS4zMS05LjA3LDEuMzEtMTIuMzktLjc0LTIzLjc0LTIuMTlsLS41NiwxNS4zOSw0LjM5LjgzYzguNjMsMS42NiwxNiwyLjQ5LDIyLjA1LDIuNDlxMjcuNjUsMCwyNy42NS0yMi4zMWMwLTYuNzgtMS41NS0xMS42OC00LjY5LTE0LjcxUzgyNi44NywzNjQuNCw4MTkuNDksMzYzLjA1WiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNOTA4LjU2LDMyOC45M2MyLjU4LTEuNiw2Ljg2LTIuMzksMTIuODctMi4zOXMxMy41My42OCwyMi42MywyLjA2bC41NS0xNS4xM2MtMTAuMzktMi40OS0xOS41LTMuNzMtMjcuMzktMy43M3EtMjAuNTEsMC0yOC4xMywxMC42OHQtNy42MywzNy43NWMwLDguNjIuNDgsMTUuNzcsMS41MSwyMS40NywxLjA0LDUuNjgsMi44NCwxMC42NCw1LjUsMTQuODYsMi42OSw0LjIyLDYuMzQsNy4yOCwxMS4wMiw5LjIxLDQuNjUsMS45MiwxMC45MSwyLjksMTguNzMsMi45czE2LjUxLTEuMDcsMjYuMjUtMy4xN2wtLjQxLTE1LjU0Yy04LjUyLDEuMjctMTYuNTksMS45Mi0yNC4xNSwxLjkycy0xMi42LTIuMDktMTUuMTEtNi4yN3EtMy44Mi02LjI1LTMuOC0yMi40OSwwLTE2LjIzLDEuODUtMjIuOTdDOTA0LjEsMzMzLjYsOTA1Ljk4LDMzMC41NSw5MDguNTYsMzI4LjkzWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNOTg1LjE3LDMzNC41MnEtMTcuMDQsMC0yNC4zNCw5LjQydC03LjI5LDI2LjQ4cTAsMzYuMTcsMzEuNjMsMzYuMTksMzEuNjgsMCwzMS42Ni0zNi4xOSwwLTE3LjA2LTcuMy0yNi40OEMxMDA0LjcsMzM3LjY1LDk5Ni41NiwzMzQuNTIsOTg1LjE3LDMzNC41MlpNOTk1LjMsMzg1Ljk2Yy0xLjg4LDMuMy01LjI3LDQuOTYtMTAuMTMsNC45NnMtOC4xOS0xLjY2LTEwLjExLTQuOTZjLTEuODQtMy4zLTIuOC04LjQ4LTIuOC0xNS41NHMuOTYtMTIuMiwyLjgtMTUuNDFjMS45Mi0zLjIsNS4yNC00LjgxLDEwLjExLTQuODFzOC4yNSwxLjYxLDEwLjEzLDQuODFjMS44OCwzLjIxLDIuODQsOC4zNSwyLjg0LDE1LjQxUzk5Ny4xOCwzODIuNjYsOTk1LjMsMzg1Ljk2WiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTA3MC44OCwzODcuNjJsLTEuODEuNTRjLTMuNTQsMS4yOS03LjM3LDEuOTMtMTEuMzksMS45My00LjI0LDAtNi44OS0xLjIzLTgtMy43Mi0xLjExLTIuNDctMS42Mi03LjEtMS42Mi0xMy44OHYtMzYuMzNoLTE4LjQzdjM2LjA1YzAsMTIuMzcsMS42MiwyMS4yLDQuOTQsMjYuNDdxNC45Nyw3Ljk0LDE5LjI0LDcuOTMsNy4zLDAsMTcuMjItNS41MXYzLjg1aDE4LjMydi02OC43OWgtMTguNDdWMzg3LjYyWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTE0MS44OCwzMzQuNTJxLTcuOCwwLTE3LjIxLDUuNDl2LTMuODVoLTE4LjI5djY4Ljc5aDE4LjQzdi01MS40NWwxLjY2LS41NWMzLjUtMS4yOSw3LjEyLTEuOTQsMTAuODgtMS45NCw0LjEzLDAsNi44NSwxLjQxLDguMjUsNC4yMSwxLjM3LDIuOCwyLjA3LDcuMTMsMi4wNywxMi45OXYzNi43NGgxOC40M3YtMzcuMjljMC0xMS4yOC0xLjc3LTE5LjYxLTUuMjMtMjUuMDNRMTE1NS42NywzMzQuNTMsMTE0MS44OCwzMzQuNTJaIi8+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xMjEzLjU1LDM1MS4wMWMzLjUsMCw4Ljg4LjM3LDE2LjExLDEuMTFsLjU1LTE0LjU4LTMuNzItLjgzYy03LjQ1LTEuNDYtMTMuNTMtMi4xOS0xOC4yOS0yLjE5cS0xNS4yNiwwLTIyLjE1LDguNDZ0LTYuOSwyNy40NGMwLDEyLjY1LDIuMjEsMjEuODUsNi43MSwyNy41OHE2LjY0LDguNiwyMS45LDguNjFjNS4xNiwwLDEyLjYxLS45OCwyMi40NS0yLjlsLS41NS0xNC43Mi0xNS45NiwxLjFxLTkuNjMsMC0xMi43Mi00LjItMy4xLTQuMTgtMy4xLTE1LjQ3LDAtMTEuMjgsMy4xLTE1LjM1QzEyMDMuMDQsMzUyLjM4LDEyMDcuMjQsMzUxLjAxLDEyMTMuNTUsMzUxLjAxWiIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSIxMjQzLjgxIiB5PSIzMDguNjYiIHdpZHRoPSIxOC40MyIgaGVpZ2h0PSIxOC43MSIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSIxMjQzLjgxIiB5PSIzMzYuMTYiIHdpZHRoPSIxOC40MyIgaGVpZ2h0PSI2OC43OSIvPgogICAgPHJlY3QgY2xhc3M9ImNscy0yIiB4PSIxMjgwLjE2IiB5PSIzMDguNjYiIHdpZHRoPSIxOC40MyIgaGVpZ2h0PSI5Ni4yOSIvPgogIDwvZz4KICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xNTk3LjM5LDIyLjMzdjM4NC40MWMwLDUuNjItNC45MSw4LjI1LTkuNTIsMTEuNDctNS41NiwzLjg5LTE3OC45NCwxMDAuNjYtMTc4Ljk0LDEwMC42Ni0yMi4zNSwxMi44LTUwLjE4LTMuMzItNTAuMTgtMjkuMDh2LTI1LjcxYzAtMTAuMDEsNS4xNi0xOS40LDEzLjc5LTI0LjdsMTMxLjI1LTc5LjcyYzguNjQtNS4zMSwxMy43OS0xNC43MSwxMy43OS0yNC44NnYtMTE3LjE2YzAtMjIuNTgtMjQuNTUtMzYuNTMtNDMuOTUtMjQuODVsLTYzLjk5LDM4Ljc1Yy0yMi4zNCwxMy41My01MC44OS0yLjU2LTUwLjg5LTI4LjY4di0zMC4wOGMwLTEwLjE1LDUuMy0xOS41NSwxNC4xLTI0Ljg1bDE5OC4zOC0xMTguNDFjOC4wNS00LjgxLDE3LjExLTcuMjEsMjYuMTYtNy4xOWgwWk0xNzM5LjkyLDI1NC4xOGwtMTcuMzktMTAuNjFjLTMuNDgtMi4xLTcuNjQtMi4yMS0xMS4yMi0uMjEtMy41NSwxLjk5LTUuNjcsNS42My01LjY3LDkuN3Y1My4zN2MwLDMuOTEsMS45OCw3LjQ2LDUuMzEsOS40N2wxNy4zOCwxMC42MWMxLjgsMS4xLDMuNzgsMS42Niw1Ljc4LDEuNjZoLjAxYzEuODYsMCwzLjczLS40OSw1LjQ1LTEuNDUsMy41NC0yLDUuNjYtNS42Miw1LjY2LTkuNjl2LTUzLjM4QzE3NDUuMjMsMjU5LjgsMTc0My4xOSwyNTYuMTgsMTczOS45MiwyNTQuMThaTTE3MzIuNDgsMjY4LjY5djQ1LjQzbC0xMC42MS02LjQ2Yy0yLjE2LTEuMzItMy41MS0zLjcyLTMuNTEtNi4yNXYtNDUuNDVsMTAuNjEsNi40OEMxNzMxLjEzLDI2My43NiwxNzMyLjQ4LDI2Ni4xNiwxNzMyLjQ4LDI2OC42OVpNMTc4My4zMSwyODAuNjJsLTE3LjM5LTEwLjYxYy0zLjQ4LTIuMTEtNy42Ny0yLjE4LTExLjIzLS4yLTMuNTUsMi01LjY3LDUuNjItNS42Nyw5LjY4djUzLjM4YzAsMy44NiwyLjA0LDcuNDksNS4zMyw5LjQ5bDE3LjM3LDEwLjU5YzEuODEsMS4xMiwzLjgsMS42Niw1Ljc5LDEuNjZoMGMxLjg2LDAsMy43Mi0uNDksNS40My0xLjQ1LDMuNTYtMS45OSw1LjY4LTUuNjIsNS42OC05LjY5di01My4zOEMxNzg4LjYyLDI4Ni4yNSwxNzg2LjU4LDI4Mi42MiwxNzgzLjMxLDI4MC42MlpNMTc3NS44OCwyOTUuMTJ2NDUuNDZsLTEwLjYxLTYuNDljLTIuMTYtMS4zMS0zLjUtMy43MS0zLjUtNi4yNHYtNDUuNDRsMTAuNjEsNi40N0MxNzc0LjU0LDI5MC4yLDE3NzUuODgsMjkyLjYsMTc3NS44OCwyOTUuMTJaTTE4MjYuNzEsMzA3LjA0bC0xNy40LTEwLjYxYy0zLjQ4LTIuMS03LjY2LTIuMTgtMTEuMjMtLjItMy41NSwyLTUuNjYsNS42Mi01LjY2LDkuNjh2NzIuODRsMTIuNzQsNy43N2gwdi0yOS4yM2w5Ljk2LDYuMDhjMy41LDIuMTMsNy42OSwyLjIxLDExLjIzLjIxLDMuNTUtMS45OSw1LjY3LTUuNjMsNS42Ny05LjY5di0zNy4zN0MxODMyLjAyLDMxMi42NywxODI5Ljk3LDMwOS4wNCwxODI2LjcxLDMwNy4wNFpNMTgxOS4yOCwzMjEuNTZ2MjkuNDRsLTEwLjYxLTYuNDhjLTIuMTYtMS4zMi0zLjUxLTMuNzItMy41MS02LjI1di0yOS40NGwxMC42MSw2LjQ3QzE4MTcuOTMsMzE2LjYyLDE4MTkuMjgsMzE5LjAyLDE4MTkuMjgsMzIxLjU2Wk0xNjA3Ljg0LDIyLjMzYzkuMDUtLjAyLDE4LjExLDIuMzgsMjYuMTYsNy4xOWwxOTguMzgsMTE4LjQxYzguOCw1LjMsMTQuMSwxNC43LDE0LjEsMjQuODV2MzAuMDhjMCwyNi4xMi0yOC41NSw0Mi4yMS01MC44OSwyOC42OGwtNjMuOTktMzguNzVjLTE5LjQtMTEuNjgtNDMuOTYsMi4yNy00My45NiwyNC44NXYxMTcuMTZjMCwxMC4xNSw1LjE2LDE5LjU1LDEzLjgsMjQuODZsMTMxLjI1LDc5LjcyYzguNjMsNS4zLDEzLjc5LDE0LjY5LDEzLjc5LDI0Ljd2MjUuNzFjMCwyNS43Ni0yNy44Myw0MS44OC01MC4xOCwyOS4wOCwwLDAtMTczLjM4LTk2Ljc3LTE3OC45NC0xMDAuNjYtNC42MS0zLjIyLTkuNTItNS44NS05LjUyLTExLjQ3VjIyLjMzaDBaTTE0NTcuMjQsMjgyLjk4bC0yNC44NS0xOC41MWMtNC4zNy0zLjE0LTguMDgtMS45OS0xMC44NSwwbC0yNC44NSwxOC41MWMtMi42MiwxLjk2LTQuMTksNS4xLTQuMTksOC4zN3Y3LjQ2YzAsOC41Nyw5Ljc0LDEzLjQ3LDE2LjY4LDguM2wxMi4zNi05LjIyYzQuMzctMy4xNCw4LjA4LTEuOTksMTAuODUsMGwxMi4zNyw5LjIyYzYuOTMsNS4xNywxNi42Ny4yNywxNi42Ny04LjN2LTcuNDZDMTQ2MS40MywyODguMDgsMTQ1OS44NiwyODQuOTQsMTQ1Ny4yNCwyODIuOThaTTE0NTcuMjQsMzIyLjg2bC0yNC44NS0xOC41Yy00LjM3LTMuMTUtOC4wOC0yLTEwLjg1LDBsLTI0Ljg1LDE4LjVjLTIuNjIsMS45Ny00LjE5LDUuMS00LjE5LDguMzd2Ny40NmMwLDguNTcsOS43NCwxMy40NywxNi42OCw4LjMxbDEyLjM2LTkuMjNjNC4zNy0zLjE0LDguMDgtMS45OSwxMC44NSwwbDEyLjM3LDkuMjNjNi45Myw1LjE2LDE2LjY3LjI2LDE2LjY3LTguMzF2LTcuNDZDMTQ2MS40MywzMjcuOTYsMTQ1OS44NiwzMjQuODMsMTQ1Ny4yNCwzMjIuODZaIi8+CiAgPGcgY2xhc3M9ImNscy0zIj4KICAgIDxpbWFnZSB3aWR0aD0iNjY5IiBoZWlnaHQ9IjI4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTYuOCA1MTMuMjkpIiB4bGluazpocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQXA0QUFBQWRDQVlBQUFBRHpXek1BQUFBQ1hCSVdYTUFBQXNTQUFBTEVnSFMzWDc4QUFBQXEwbEVRVlI0bk8zV0lSS0FNQUFEd1piLy83a284RFhYR2RoVmtaRTNCZ0FBQUFBQUFBQ3dZVDVqcmJWT0hnRUE0SHZtbkc5dlhpZVBBQUR3SDhJVEFJQ0U4QVFBSUNFOEFRQklDRThBQUJMQ0V3Q0FoUEFFQUNBaFBBRUFTQWhQQUFBU3doTUFnSVR3QkFBZ0lUd0JBRWdJVHdBQUVzSVRBSUNFOEFRQUlDRThBUUJJQ0U4QUFCTENFd0NBaFBBRUFDQWhQQUVBU0FoUEFBQVN3aE1BZ0lUd0JBQUFBQUFBQUlBdE42NUdCRERkWmdCMkFBQUFBRWxGVGtTdVFtQ0MiLz4KICA8L2c+Cjwvc3ZnPg==", "gap": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5Mi4zMiAzNi40NyI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbDogI2ZmZjsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj4KICAgIDxnPgogICAgICA8Zz4KICAgICAgICA8cmVjdCBjbGFzcz0iY2xzLTEiIHg9IjYuNjEiIHk9IjE0Ljk3IiB3aWR0aD0iMi41MiIgaGVpZ2h0PSIyLjIxIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNC4yOSwxMy40M2gxMC4yM1Y0LjczaC0yLjQ0djYuNmgtNy4wNXEtMi41OCwwLTIuNTgtMi4zN3YtMS40MkgwdjEuOHEwLDEuNzYsMS4wMywyLjkyVDQuMjksMTMuNDNaIi8+CiAgICAgICAgPHBvbHlnb24gY2xhc3M9ImNscy0xIiBwb2ludHM9IjM2LjcgMS4zNSAzMi43NyAxLjkxIDMyLjc3IDIuNzkgMzYuNyAyLjIzIDM2LjcgMS4zNSIvPgogICAgICAgIDxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMzMuNDciIHk9IjE0Ljk3IiB3aWR0aD0iMi41MyIgaGVpZ2h0PSIyLjIxIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzguNTksMTIuMTdxLjUzLjU2LDEuMjguOTFjLjUuMjMuOTUuMzUsMS4zNS4zNWwuOTUtMi4xcS0xLjU3LS4xNi0yLTEuMzJsLS45NS0yLjQycS0uNTQtMS40LTEuNzgtMi4yMnQtMi45LS44MS0zLjI4LjgxbC44OSwxLjk5cS45Mi0uNDMsMi4wMi0uNDMsMSwwLDEuNzIuNDYuNzIuNDYsMS4wNywxLjMybC44LDEuOTVxLTEuMDUuNC0yLjExLjUzLTEuMDYuMTQtMi4zOS4xNGgtMTIuMDVzMCwwLDAsMCwwLDAsMCwwaC0uMzVxLS42NiwwLTEtLjM4LS4zNS0uMzgtLjM1LTEuMjlWMGgtMi40NXYxMC4wNXEwLDEuNTQuNzksMi40Ni43OS45MiwyLjI4LjkyaDEuMDhzMCwwLDAsMCwwLDAsMCwwaDEyLjA1cTEuMzMsMCwyLjc2LS4zMlEzNy40NSwxMi43OCwzOC41OSwxMi4xN1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yLjI4LDI1Ljg5aDMuODZ2Ni43NHEwLC44OS0uNDUsMS4zMnQtMS4xMy40Mi0xLjEzLS40Mi0uNTctMS4yMmwtMi4xNC40NHEuMjcsMS40NywxLjIxLDIuMzYuOTUuOSwyLjY1LjkuOSwwLDEuNjEtLjI3LjcyLS4yNiwxLjIyLS43My41LS40OC43Ny0xLjE0LjI4LS42Ny4yOC0xLjQ5di04LjhIMi4yOFYyNS44OVoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNCwyNGwtNC4xMSwxMi4yM2gyLjM1bC45Ny0zLjEyaDQuMzRsLjk5LDMuMTJoMi40bC00LjA3LTEyLjIzSDE0Wk0xMy43NywzMS4xM2wxLjU2LTUuMDNoLjA5bDEuNTcsNS4wM0gxMy43N1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNS45NywyNGwtNC4xLDEyLjIzaDIuMzVsLjk2LTMuMTJoNC4zNWwuOTgsMy4xMmgyLjRsLTQuMDYtMTIuMjNIMjUuOTdaTTI1Ljc0LDMxLjEzbDEuNTYtNS4wM2guMDlsMS41OCw1LjAzSDI1Ljc0WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQzLjgyLDMxLjRxLS4yNy0uNTMtLjY2LS44N2MtLjI2LS4yMy0uNTUtLjQtLjg2LS41cS0uNDYtLjE2LS44Ny0uMTZ2LS4xMXEuNDMtLjAxLjgyLS4xN3QuNy0uNDcuNDktLjguMTgtMS4xOS0uMjEtMS4yOC0uNjQtMS0xLjAzLS42My0xLjM2LS4yMmgtNS42NnYxMi4yM2g2LjIxcS42OCwwLDEuMjYtLjI3LjU4LS4yNywxLS43NC40Mi0uNDguNjUtMS4xMi4yNC0uNjQuMjQtMS4zN1E0NC4wOCwzMS45NCw0My44MiwzMS40Wk0zNy4wMywyNS45NmgyLjg2cS42MywwLC45OC4zNC4zNS4zNC4zNS45NnYuNTRxMCwuNjEtLjM1Ljk2LS4zNS4zNC0uOTguMzRoLTIuODZWMjUuOTZaTTQxLjY2LDMyLjk0cTAsLjY1LS4zNy45OWMtLjI0LjIzLS41OS4zNC0xLjAzLjM0aC0zLjIzdi0zLjI4aDMuMjNjLjQ0LDAsLjc5LjEyLDEuMDMuMzVxLjM3LjM1LjM3LDFWMzIuOTRaIi8+CiAgICAgIDwvZz4KICAgICAgPGc+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDkuMTQsNy4zMWMtLjE2LS4wMy0uMzQtLjA2LS41LS4wOS0uMzUuNTctMS40MiwyLjcxLTEuNDIsMi43MSwwLDAsLjg0LjIxLjk4LjI0cS43Ny0xLjM5LDEuNi0yLjc0QzQ5LjU4LDcuMzksNDkuMzcsNy4zNSw0OS4xNCw3LjMxWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTUzLjEsMi42NHEuNS0uNjUsMS4wMi0xLjI5cy0uMDIsMC0uMDMsMGMtLjEyLjAyLS4yNy4wNy0uNC4xMS0uMjYuMDgtLjU5LjE3LS44NS4yNS0uMTUuMDUtLjI0LjA2LS4zNS4xMi0uMDYuMDMtLjAzLjA2LjA0LjE0QzUyLjY4LDIuMTYsNTIuODksMi4zOSw1My4xLDIuNjRaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTQuMzgsNC4zOHMuMDYtLjA4LjA5LS4xMnExLjU5LTIuMTIsMy4zNy00LjA4Yy0uMTYtLjA1LS4yOS0uMS0uNDItLjEyLS4xNywwLS4zMS4xNC0uNDQuMjUtLjA4LjA2LS4xNi4xMy0uMjQuMTktLjEyLjA5LS4yMS4xMi0uMzUuMTYtLjEyLjA0LS4yNC4wNy0uMzYuMTEtLjA3LjAyLS4xNS4wNC0uMjMuMDZxLTEuMDYsMS4yNS0yLjA1LDIuNTZ0LTEuNzcsMi40NnEtLjA2LjA4LS4xMi4xNy0xLjU4LDIuMzQtMi45Myw0LjgzYy4xNC4yMi4yNi40NS4zNy42OS4wNy4xNS4xOC4yOC4yOC40MS45Ny0xLjgzLDIuMDQtMy42LDMuMTktNS4zMVE1My41NSw1LjQ5LDU0LjM4LDQuMzhaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTkuNzcsMS4xMmMtLjE3LS4xMi0uMzQtLjIzLS40OS0uMzQtLjEyLS4wOC0uMjYtLjE3LS4zOS0uMjN0LS4wNi0uMDNjLTEuOTEsMi4wOC0zLjY4LDQuMzItNS4yNiw2LjY1LTEuMjQsMS44NC0yLjM3LDMuNzUtMy4zOSw1LjcyLjAzLjA0LjA3LjA4LjA5LjEzLjA3LjA4LjEyLjE3LjE3LjI2LjEyLjE5LjI0LjM3LjM2LjU2LjAzLjA0LjA1LjA4LjA3LjEyLDEuMDctMi4xMywyLjI4LTQuMiwzLjYyLTYuMTdDNTYuMDcsNS40NCw1Ny44NCwzLjIxLDU5Ljc3LDEuMTJaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjEuNDgsMi4zMmMtLjMyLS4yMi0uNjItLjQ0LS45MS0uNjQtMS45MywyLjA4LTMuNyw0LjMxLTUuMjgsNi42NS0xLjQzLDIuMTEtMi43MSw0LjMyLTMuODMsNi42MS4wNC4wMy42NC45NC43MywxLjAzLDEuMTUtMi40NCwyLjUtNC43OSw0LjAxLTcuMDNDNTcuNzgsNi42MSw1OS41NSw0LjM4LDYxLjQ4LDIuMzJaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjMuMTgsMy41MmMtLjMtLjIyLS42MS0uNDMtLjkxLS42NC0xLjkzLDIuMDYtMy43LDQuMjctNS4yNyw2LjYtMS42LDIuMzctMy4xOCw1LjAyLTQuMzcsNy42MS4yMi40LjU5LDEuNTMuNiwxLjU3LDEuMjgtMi45OSwyLjg2LTUuODcsNC42OC04LjU2QzU5LjQ4LDcuNzcsNjEuMjUsNS41Niw2My4xOCwzLjUyWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTY0Ljg5LDQuNzJjLS4zLS4yMS0uNi0uNDMtLjkxLS42NC0xLjk0LDIuMDMtMy43LDQuMjMtNS4yNyw2LjU2LTEuODQsMi43MS0zLjQxLDUuNjEtNC42OCw4LjYybC0uMDIuMDRzLjAyLDAsLjAzLjAxYy4xNC4wNy4yOC4xMy40Mi4yMS4wNC4wMi4wOC4wNS4xMy4wOS4xLjA5LjIzLjE4LjM1LjI2LDAsMCwuMDEsMCwuMDIuMDFxLjA0LS4wOS4wOC0uMTljMS4yNC0yLjk0LDIuNzktNS43OCw0LjU4LTguNDRDNjEuMTgsOC45NCw2Mi45NSw2Ljc0LDY0Ljg5LDQuNzJaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjEuMzMsMTIuNGMxLjU2LTIuMzEsMy4zMy00LjQ5LDUuMjgtNi41LS4yMS0uMTQtLjQtLjI3LS41Ny0uMzhxLS4xNy0uMTItLjM1LS4yNWMtMS45NCwyLjAyLTMuNzEsNC4yMS01LjI3LDYuNTItMS43NiwyLjYtMy4yNyw1LjM5LTQuNDksOC4yN3EtLjEzLjMxLS4yNi42MnMuMDEuMDIuMDEuMDJjLjE5LjMuMzQuNzEuMzcuNzkuMDYuMTkuMTYuMzkuMjYuNThxLjMtLjguNjMtMS41OEM1OC4xMywxNy42Nyw1OS42MSwxNC45NSw2MS4zMywxMi40WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTYzLjA0LDEzLjU2YzEuNTYtMi4zMSwzLjM0LTQuNDgsNS4zLTYuNDctLjI4LS4xOS0uNi0uNDEtLjkzLS42My0xLjk1LDItMy43Miw0LjE4LTUuMjgsNi40OC0xLjY4LDIuNS0zLjEzLDUuMTYtNC4zLDcuOTNxLS41MiwxLjIzLS45NywyLjQ5bC0uMS4zMWMuMDEuMjkuMDguNzkuMTEsMS4xMS4wMi4yNi4xOSwxLjU1LjE5LDEuNTUuNDktMS43MSwxLjA5LTMuNCwxLjc4LTUuMDRDNTkuOTgsMTguNiw2MS40LDE1Ljk5LDYzLjA0LDEzLjU2WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTY0Ljc1LDE0LjcxYzEuNTYtMi4zLDMuMzQtNC40Nyw1LjMxLTYuNDNxLjI3LS4yNy41NS0uNTRjLS4xLS4wMi0uMjEtLjAzLS4zMS0uMDUtLjMzLS4wNi0uNzEtLjExLTEuMDQtLjE2LTIuMDEsMi4wMS0zLjgzLDQuMjItNS40Miw2LjU3LTEuNjEsMi4zOC0yLjk5LDQuOTMtNC4xMSw3LjU3LS43OSwxLjg2LTEuNDUsMy43OC0xLjk3LDUuNzMuMDguMTQuMTYuMjcuMjUuNC4xOS4yNS4zOC40MS42NS41LjU0LTIuMTIsMS4yMy00LjE5LDIuMDgtNi4yQzYxLjgzLDE5LjUyLDYzLjE4LDE3LjA0LDY0Ljc1LDE0LjcxWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTY2LjQ2LDE1Ljg3YzEuNDktMi4yLDMuMTktNC4yNiw1LjA2LTYuMTNxMS0xLDIuMDYtMS45MnMtMS42Ny4yMy0xLjc0LjI1Yy0uMDQsMC0uNzUuNTUtMS4xLjg5LTEuOTIsMS45Mi0zLjY3LDQuMDQtNS4xOSw2LjI5LTEuNTMsMi4yNy0yLjg1LDQuNy0zLjkyLDcuMjItLjg2LDIuMDUtMS41Nyw0LjE3LTIuMSw2LjMyLjA1LjA0LjExLjA3LjE2LjEyLjEuMDguMi4xNS4yOS4yNC4xLjEuMTguMTYuMjYuMjYuMDYuMDkuMTQuMjkuMi4zNy41My0yLjMsMS4yOS00LjcsMi4yMS02Ljg4QzYzLjY4LDIwLjQ1LDY0Ljk3LDE4LjA4LDY2LjQ2LDE1Ljg3WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTY4LjE4LDE3LjAyYzEuNC0yLjA4LDMuMDItNC4wNCw0LjgtNS44MnExLjEyLTEuMTIsMi4zMy0yLjE1Yy0uMTMtLjE5LS41NS0uOTgtLjU1LS45OHEtMS4zMywxLjEyLTIuNTYsMi4zNWMtMS44MywxLjgzLTMuNDksMy44NC00Ljk0LDUuOTgtMS40NiwyLjE3LTIuNzEsNC40OC0zLjczLDYuODgtMS4wMywyLjQ0LTEuODIsNC45OS0yLjM1LDcuNTksMCwwLC41OSwxLjQ3LjY3LDEuNjIuMDQuMDcuMDcuMTUuMTEuMjJxLjEzLS44MS4yOS0xLjYyYy41Mi0yLjUyLDEuMjktNS4wMSwyLjMtNy4zOUM2NS41MywyMS4zNyw2Ni43NSwxOS4xMiw2OC4xOCwxNy4wMloiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02OS44OSwxOC4xN2MxLjMzLTEuOTcsMi44Ni0zLjgzLDQuNTUtNS41MnExLjM1LTEuMzUsMi44NC0yLjU2Yy0uMDktLjE4LS41NS0uOTctLjU1LS45N3EtMS42LDEuMy0zLjA3LDIuNzZjLTEuNzMsMS43My0zLjMxLDMuNjUtNC42OCw1LjY4LTEuMzksMi4wNS0yLjU4LDQuMjQtMy41NCw2LjUyLS45OCwyLjMyLTEuNzQsNC43NC0yLjI0LDcuMjFxLS4yNywxLjI5LS40NCwyLjZjLjA4LjA3LjE3LjEzLjI1LjE5LjExLjA4LjIxLjE3LjMuMjYuMTguMTUuMzQuMzIuNDQuNTMuMTItMS4xMy4zLTIuMjUuNTMtMy4zNi40OS0yLjQsMS4yMi00Ljc1LDIuMTctN0M2Ny4zOCwyMi4zLDY4LjU0LDIwLjE3LDY5Ljg5LDE4LjE3WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTcxLjYsMTkuMzNjMS4yNi0xLjg3LDIuNzEtMy42Miw0LjMtNS4yMnExLjI1LTEuMjQsMi42MS0yLjM2cy4wNC0uMTQuMDItLjE3Yy0uMDQtLjEzLS40LS4xMy0uNTQtLjE5LS4yMS0uMDktLjI2LS4yMy0uMy0uMzlxLTEuMzQsMS4xMS0yLjU3LDIuMzRjLTEuNjQsMS42NC0zLjEzLDMuNDUtNC40Myw1LjM3LTEuMzIsMS45NC0yLjQ0LDQuMDItMy4zNSw2LjE3LS45MywyLjItMS42NCw0LjQ5LTIuMTIsNi44Mi0uMzIsMS41NS0uNDIsMi42LS41Myw0LjE4LjMzLjIuNTYuMzYuODUuNTksMC0uMzIuMjItMS45OC4yNC0yLjE0LjAyLS4xNi4yOC0xLjU5LjQ1LTIuNDEuNDYtMi4yNiwxLjIyLTQuNDgsMi4xMi02LjYxQzY5LjIzLDIzLjIyLDcwLjMzLDIxLjIxLDcxLjYsMTkuMzNaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNzMuMzEsMjAuNDhjMS4xOS0xLjc1LDIuNTUtMy40MSw0LjA1LTQuOTEuODUtLjg1LDEuNzQtMS42NSwyLjY4LTIuNC0uMTMtLjA3LS4yNS0uMTUtLjM3LS4yNC0uMTYtLjEyLS41NS0uNDMtLjU1LS40M3EtMS4zMiwxLjA4LTIuNTQsMi4zYy0xLjU1LDEuNTUtMi45NiwzLjI1LTQuMTgsNS4wNy0xLjI0LDEuODMtMi4zLDMuNzktMy4xNiw1LjgyLS44OCwyLjA2LTEuNTUsNC4yMy0yLDYuNDNxLS4yNiwxLjI2LS40MiwyLjU1Yy4zNS4wNS44Mi4xMSwxLjA5LjEuMzgtMi45NywxLjE2LTUuODcsMi4zNC04LjY2QzcxLjA4LDI0LjE1LDcyLjExLDIyLjI1LDczLjMxLDIwLjQ4WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTc1LjAyLDIxLjY0YzEuMTEtMS42NSwyLjM5LTMuMiwzLjgtNC42MXEuOC0uOCwxLjY2LTEuNTRzLS4wMi0uMDYtLjAzLS4wOGMtLjAzLS4xNC0uMjQtLjQ0LS4xMS0uNTkuMDYtLjA1LjE5LS4wNS4yNi0uMTQuMDUtLjA2LjA3LS4xNS4wNi0uMjMtLjAyLS4xNy0uMTEtLjI3LS4yMS0uMzhxLTEuMjYsMS4wMy0yLjQxLDIuMThjLTEuNDYsMS40Ni0yLjc4LDMuMDYtMy45Myw0Ljc3LTEuMTYsMS43Mi0yLjE2LDMuNTYtMi45Nyw1LjQ3LTEuMTIsMi42NS0xLjg4LDUuNDItMi4yNSw4LjI2LjE3LDAsLjM0LDAsLjUxLDAsLjIsMCwuNDEtLjAyLjYuMDIuMzYtMi43LDEuMDgtNS4zMywyLjE1LTcuODVDNzIuOTMsMjUuMDgsNzMuOSwyMy4zLDc1LjAyLDIxLjY0WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTc2LjczLDIyLjc5YzEuMDQtMS41NCwyLjIzLTIuOTgsMy41NS00LjNxLjU4LS41OCwxLjE5LTEuMTJzLS4wMy0uMDYtLjA0LS4xYy0uMDUtLjE0LS4wNi0uMjktLjExLS40My0uMDUtLjE5LS4xNi0uMy0uMy0uNDJ0LS4wNy0uMDZxLS43NS42NS0xLjQ1LDEuMzVjLTEuMzYsMS4zNy0yLjYsMi44Ny0zLjY4LDQuNDYtMS4wOSwxLjYxLTIuMDIsMy4zNC0yLjc4LDUuMTItMS4wNSwyLjUtMS43Niw1LjA5LTIuMTEsNy43Ni4zNy4wNS43My4xLDEuMDkuMTIuMzQtMi41NiwxLjAyLTUuMDUsMi4wMy03LjQ1Qzc0Ljc4LDI2LDc1LjY4LDI0LjM0LDc2LjczLDIyLjc5WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTc4LjQ0LDIzLjk0Yy45Ny0xLjQzLDIuMDgtMi43NywzLjMtMy45OXEuNjgtLjY4LDEuNDEtMS4zMWMtLjA1LS4xMi0uMzItLjEyLS40My0uMTItLjEsMC0uMjIuMDEtLjMzLS4wMi0uMDktLjA0LS4xOC0uMS0uMjYtLjE2LS4wNS0uMDQtLjEtLjA5LS4xNS0uMTRxLS41Mi40Ny0xLjAyLjk3Yy0xLjI3LDEuMjctMi40MiwyLjY3LTMuNDMsNC4xNi0xLjAxLDEuNS0xLjg4LDMuMS0yLjU5LDQuNzctLjk2LDIuMjYtMS42MSw0LjYyLTEuOTQsNy4wNS4xMS4wNy43LjQxLDEuMDMuNjEuMy0yLjQ5Ljk0LTQuOTEsMS45My03LjI0Qzc2LjYzLDI2LjkzLDc3LjQ3LDI1LjM5LDc4LjQ0LDIzLjk0WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTgwLjE1LDI1LjFjLjktMS4zMiwxLjkyLTIuNTYsMy4wNS0zLjY5cS41Mi0uNTIsMS4wNy0xLjAxYy0uMi0uMjUtLjM4LS40Ny0uNTEtLjYzLS4wNi0uMDctLjEtLjE2LS4xMi0uMjUsMCwwLDAtLjAxLS4wMS0uMDJxLS42Mi41NS0xLjIxLDEuMTNjLTEuMTgsMS4xOC0yLjI1LDIuNDctMy4xOCwzLjg1LS45NCwxLjM5LTEuNzQsMi44OC0yLjM5LDQuNDItLjgsMS44Ny0xLjM2LDMuODEtMS42OSw1LjguMDUtLjA5LjExLS4xNi4xNy0uMjQuNC0uNTIuNzYtMS4wNiwxLjI5LTEuNDJxLjQ3LTEuOSwxLjI0LTMuNzFDNzguNDgsMjcuODUsNzkuMjUsMjYuNDMsODAuMTUsMjUuMVoiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04NS41OCwyMS45OXMtLjA0LS4wNS0uMDYtLjA4Yy0uMTctLjIxLS40LS40OC0uNjQtLjc3cS0uNTEuNDYtMSwuOTVjLTEuMDksMS4wOS0yLjA3LDIuMjgtMi45MywzLjU1LS44NiwxLjI4LTEuNiwyLjY0LTIuMiw0LjA2cS0uNTcsMS4zNS0uOTcsMi43NWMuMTktLjA5LjM5LS4xOC41OC0uMjcuMDctLjAzLjE0LS4wNS4yMi0uMDcuMTQtLjAyLjMtLjA0LjQ3LS4wNnEuMzEtLjk3LjcxLTEuOTJjMS4xNS0yLjcyLDIuOC01LjE2LDQuOS03LjI2UTg1LjExLDIyLjQyLDg1LjU4LDIxLjk5WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTg3Ljk5LDIyLjY2czAsMCwwLDBjLS40NC0uMS0uOTItLjIxLTEuMzYtLjNxLS42Ny41Ny0xLjI5LDEuMTljLTIuMDEsMi4wMS0zLjU5LDQuMzUtNC42OSw2Ljk2cS0uMy43MS0uNTUsMS40NC42MS0uMDUsMS4yMS0uMTMuMTYtLjQ0LjM1LS44OWMxLjA1LTIuNDcsMi41NS00LjY5LDQuNDUtNi42UTg3LjAxLDIzLjQzLDg3Ljk5LDIyLjY2WiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTkwLjcsMjMuMjdzLS4wMywwLS4wNS0uMDFjLS4xOC0uMDQtLjQ0LS4xLS42MS0uMTQtLjI3LS4wNi0uNTQtLjEyLS44MS0uMThxLTEuMjkuOTMtMi40MywyLjA3Yy0xLjgyLDEuODItMy4yNSwzLjk0LTQuMjUsNi4zcS0uMDcuMTctLjE0LjM1Yy40MS0uMDcuODItLjE1LDEuMjMtLjIzLjAyLDAsLjA0LS4wMS4wNi0uMDIuOTQtMi4wOSwyLjI0LTMuOTksMy44Ny01LjYyUTg5LjAxLDI0LjM1LDkwLjcsMjMuMjdaIi8+CiAgICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNOTIuMzEsMjQuNDNjLS4xMS0uMi0uMjgtLjQ4LS40NC0uNzUtMS4zMS43Ny0yLjUyLDEuNy0zLjYxLDIuNzktMS4zNywxLjM3LTIuNDksMi45Mi0zLjM0LDQuNjMuNS0uMTcsMS4wMi0uMzUsMS41My0uNTMuNzItMS4yMSwxLjU4LTIuMzIsMi41OC0zLjMyLjk4LS45OCwyLjA2LTEuODIsMy4yMy0yLjUycS4wMi0uMDcuMDQtLjEzQzkyLjMyLDI0LjUzLDkyLjM0LDI0LjQ5LDkyLjMxLDI0LjQzWiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTg3Ljk0LDMwLjA1cS40MS0uMTUuODEtLjI5Yy40NC0uMTYuODEtLjI4LDEuMTItLjM5cS4zLS4zNC42Mi0uNjZ0Ljc1LS43Yy4xMy0uNDIuMjYtLjg4LjQ1LTEuNDcuMDQtLjEyLjA4LS4yNS4xMi0uMzdxLTEuMTIuNzgtMi4wOSwxLjc2UTg4LjczLDI4LjkyLDg3Ljk0LDMwLjA1WiIvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4="};</script>
+<script>window.__GAP_SETTINGS__ = {"phase": {"name": "المرحلة الأولى", "label": "المرحلة الأولى: الرياض والقصيم وحائل", "startDate": "2026-12-06", "endDate": "2027-01-07", "weeks": 5, "target": 240}, "weeklyBase": 8, "questionsPerVisit": 60, "incompletePatterns": ["تعذر الحصول"], "regions": ["الرياض", "القصيم", "حائل"], "teams": [{"id": "RUH-N", "area": "شمال الرياض", "region": "الرياض", "quota": 38, "members": [{"name": "عبدالعزيز المرشد"}]}, {"id": "RUH-S", "area": "جنوب الرياض", "region": "الرياض", "quota": 38, "members": [{"name": "حمد اليوسف", "aliases": ["حمد بن عبدالله اليوسف"]}]}, {"id": "RUH-W", "area": "غرب الرياض", "region": "الرياض", "quota": 38, "members": [{"name": "نواف العضيبي"}]}, {"id": "RUH-EC", "area": "شرق ووسط الرياض", "region": "الرياض", "quota": 39, "members": [{"name": "مشعل النويصر"}]}, {"id": "QAS-1", "area": "القصيم", "region": "القصيم", "quota": 20, "members": [{"name": "خالد المطيري", "aliases": ["خالد محمد المطيري"]}]}, {"id": "QAS-2", "area": "القصيم", "region": "القصيم", "quota": 20, "members": [{"name": "إبراهيم العقل", "aliases": ["إبراهيم عبدالله العقل"]}]}, {"id": "HAI-1", "area": "حائل", "region": "حائل", "quota": 24, "members": [{"name": "ناصر أبو دجين", "aliases": ["ناصر ابراهيم ابودجين"]}]}, {"id": "HAI-2", "area": "حائل", "region": "حائل", "quota": 23, "members": [{"name": "محمد اليوسف", "to": "2026-12-12", "aliases": ["محمد عبدالعزيز اليوسف"]}, {"name": "عبدالرحمن الصبي", "from": "2026-12-13"}]}], "support": [{"name": "عبدالعزيز التوم", "teamId": "HAI-2"}], "actions": [], "news": [{"date": "2026-12-13", "text": "حلّ عبدالرحمن الصبي محل محمد اليوسف في فريق حائل الثاني بدءًا من الأحد 13 ديسمبر."}]};</script>
+<script>
+/**
+ * Kpi.gs — احتساب مؤشرات المسح الميداني الشامل (جاب).
+ * دوال نقية لا تستخدم خدمات Apps Script، لذلك تُختبر كما هي في Node.
+ *
+ * المدخل: { header:[], rows:[[]], settings:{...}, today:'yyyy-mm-dd' }
+ * المخرج: { docs: { 'overall/current': {...}, 'weeks/w1': {...}, ... }, debug:{...} }
+ */
+var GAP_KPI = (function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- نصوص
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+  function toLatinDigits(s) {
+    return String(s).replace(/[٠-٩۰-۹]/g, function (d) {
+      var i = AR_DIGITS.indexOf(d);
+      return String(i >= 0 ? i : FA_DIGITS.indexOf(d));
+    });
+  }
+
+  function clean(v) {
+    if (v === null || v === undefined) return '';
+    return String(v)
+      .replace(/[​-‏‪-‮⁦-⁩﻿]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function normAr(v) {
+    var s = clean(v);
+    s = s.replace(/[ً-ٰٟـ]/g, '');
+    s = s.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+         .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+    s = toLatinDigits(s).toLowerCase();
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  /** يعيد رموز الاسم بعد دمج «عبد/أبو» مع ما بعدها وحذف «بن/بنت». */
+  function nameTokens(v) {
+    var raw = normAr(v).replace(/[^؀-ۿa-z ]/g, ' ').split(' ');
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var t = raw[i];
+      if (!t || t === 'بن' || t === 'ابن' || t === 'بنت' || t === 'د' || t === 'ا' || t === 'م') continue;
+      if ((t === 'عبد' || t === 'ابو' || t === 'ال') && i + 1 < raw.length && raw[i + 1]) {
+        out.push(t + raw[i + 1]);
+        i++;
+        continue;
+      }
+      out.push(t);
+    }
+    return out;
+  }
+
+  function lev(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) {
+      for (j = 1; j <= n; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+          d[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+    }
+    return d[m][n];
+  }
+
+  // -------------------------------------------------------------- تواريخ
+  /** يقبل yyyy-mm-dd و yyyy/mm/dd و dd/mm/yyyy ونصوص ISO، ويعيد yyyy-mm-dd أو ''. */
+  function parseDate(v) {
+    var s = toLatinDigits(clean(v));
+    if (!s) return '';
+    var m = s.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    if (m) return ymd(+m[1], +m[2], +m[3]);
+    m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if (m) return ymd(+m[3], +m[2], +m[1]);
+    return '';
+  }
+
+  function ymd(y, mo, d) {
+    if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d;
+  }
+
+  function dayNum(iso) { // عدد الأيام منذ 1970 (UTC)
+    var p = iso.split('-');
+    return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+  }
+
+  function isoFromDayNum(n) {
+    var d = new Date(n * 86400000);
+    return ymd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  }
+
+  // ------------------------------------------------------------ الأعمدة
+  var COL_KEYS = {
+    timestamp: ['طابع زمني', 'timestamp'],
+    coopName: ['اسم التعاونيه'],
+    regNo: ['رقم التسجيل'],
+    region: ['=المنطقه'],
+    coopStatus: ['حاله التعاونيه'],
+    visitDate: ['تاريخ الزياره'],
+    visitStatus: ['حاله الزياره'],
+    supervisor: ['اسم مشرف الزياره'],
+    stalledCount: ['عدد المشاريع المتوقفه'],
+    stalledReasons: ['اسباب التعثر'],
+    member: ['هل التعاونيه عضو'],
+    interviewLoc: ['موقع المقابله']
+  };
+
+  function findColumns(header) {
+    var cols = {};
+    var nh = header.map(normAr);
+    Object.keys(COL_KEYS).forEach(function (k) {
+      cols[k] = -1;
+      COL_KEYS[k].forEach(function (key) {
+        if (cols[k] >= 0) return;
+        for (var i = 0; i < nh.length; i++) {
+          var hit = key.charAt(0) === '=' ? nh[i].replace(/[؟?]/g, '').trim() === normAr(key.slice(1))
+                                           : nh[i].indexOf(normAr(key)) >= 0;
+          if (hit) { cols[k] = i; return; }
+        }
+      });
+    });
+    return cols;
+  }
+
+  // ---------------------------------------------------- إعدادات افتراضية
+  var OPTIONAL_KEYS = ['الموقع الالكتروني', 'حسابات التعاونيه في وسائل التواصل', 'ملاحظات التعاونيه',
+    'ملاحظات الفريق', 'صوره لاصول التعاونيه'];
+  var CONDITIONAL_RULES = [
+    { key: 'موقع المقابله', rule: 'ifFilled' },
+    { key: 'اسباب التعثر', rule: 'ifStalled' },
+    { key: 'تاريخ بدايه اشتراك', rule: 'ifMember' },
+    { key: 'تاريخ اخر سداد', rule: 'ifMember' }
+  ];
+
+  /** يبني قائمة بنود النموذج من الصف الأول والبيانات (يُستخدم عند غياب تبويب البنود). */
+  function defaultItems(header, rows) {
+    var cols = findColumns(header);
+    var seen = {};
+    var items = [];
+    header.forEach(function (h, i) {
+      var nh = normAr(h);
+      var item = { col: i, header: clean(h), type: 'إلزامي', rule: '', include: true, reason: '' };
+      var allBlank = rows.length > 0 && rows.every(function (r) { return !clean(r[i]); });
+      if (i === cols.timestamp) { item.include = false; item.reason = 'طابع زمني'; }
+      else if (!nh || /^العمود \d+$/.test(nh)) { item.include = false; item.reason = 'عمود بلا سؤال'; }
+      else if (allBlank && (seen[nh] || /صور/.test(nh))) { item.include = false; item.reason = 'سؤال قديم فارغ'; }
+      else if (allBlank && rows.length >= 5 && countLater(header, i, nh)) { item.include = false; item.reason = 'سؤال مكرر قديم'; }
+      if (item.include) {
+        OPTIONAL_KEYS.forEach(function (k) { if (nh.indexOf(normAr(k)) >= 0) item.type = 'اختياري'; });
+        CONDITIONAL_RULES.forEach(function (c) { if (nh.indexOf(normAr(c.key)) >= 0) { item.type = 'مشروط'; item.rule = c.rule; } });
+      }
+      seen[nh] = true;
+      items.push(item);
+    });
+    return items;
+  }
+
+  function countLater(header, i, nh) {
+    for (var j = i + 1; j < header.length; j++) if (normAr(header[j]) === nh) return true;
+    return false;
+  }
+
+  var DEFAULT_STATUSES = [
+    { status: 'منجزة', counts: true },
+    { status: 'مكتملة', counts: true },
+    { status: 'منجزة جزئيا', counts: true },
+    { status: 'تعذر التواصل', counts: true },
+    { status: 'مؤجلة', counts: false },
+    { status: 'ملغاة', counts: false },
+    { status: 'اعتذار التعاونية', counts: false }
+  ];
+
+  var NONE_WORDS = ['0', '00', '000', 'صفر', 'لا', 'لا يوجد', 'لايوجد', 'لا يوجد مشاريع', 'لا توجد', 'none', 'no', '-'];
+
+  // --------------------------------------------------------- مطابقة المشرف
+  function buildMatcher(teams, support) {
+    var people = [];
+    teams.forEach(function (t) {
+      t.members.forEach(function (m) {
+        var names = [m.name].concat(m.aliases || []);
+        people.push({ team: t.id, member: m, tokens: nameTokens(m.name), exact: names.map(normAr) });
+      });
+    });
+    var sup = (support || []).map(function (s) {
+      return { teamId: s.teamId || '', region: s.region || '', name: s.name, tokens: nameTokens(s.name), exact: [normAr(s.name)] };
+    });
+
+    function tokenMatch(a, b) {
+      if (!a.length || !b.length) return false;
+      if (a[0] !== b[0]) return false;
+      var la = a[a.length - 1], lb = b[b.length - 1];
+      if (a.length === 1 || b.length === 1) return a.length === b.length;
+      return la === lb || (la.length >= 4 && lb.length >= 4 && lev(la, lb) <= 1);
+    }
+
+    return function (raw, date) {
+      var n = normAr(raw), tk = nameTokens(raw), cands = [];
+      people.forEach(function (p) {
+        if (p.exact.indexOf(n) >= 0 || tokenMatch(tk, p.tokens)) cands.push(p);
+      });
+      if (cands.length > 1 && date) { // نفس الاسم في فريقين: نختار من كان نشطًا بتاريخ الزيارة
+        var active = cands.filter(function (p) {
+          return (!p.member.from || date >= p.member.from) && (!p.member.to || date <= p.member.to);
+        });
+        if (active.length) cands = active;
+      }
+      if (cands.length) return { kind: 'member', teamId: cands[0].team, person: cands[0].member.name };
+      for (var i = 0; i < sup.length; i++) {
+        if (sup[i].exact.indexOf(n) >= 0 || tokenMatch(tk, sup[i].tokens)) {
+          return { kind: 'support', teamId: sup[i].teamId, region: sup[i].region, person: sup[i].name };
+        }
+      }
+      return { kind: 'unknown', person: clean(raw) };
+    };
+  }
+
+  function regionOf(raw, regions) {
+    var n = normAr(raw);
+    for (var i = 0; i < regions.length; i++) {
+      if (n.indexOf(normAr(regions[i])) >= 0) return regions[i];
+    }
+    return '';
+  }
+
+  // ------------------------------------------------------------- الاكتمال
+  function isAnswered(v, patterns) {
+    var s = clean(v);
+    if (!s || /^[\s\-–—_.,:؛،]+$/.test(s)) return false;
+    var n = normAr(s);
+    for (var i = 0; i < patterns.length; i++) if (n.indexOf(normAr(patterns[i])) >= 0) return false;
+    return true;
+  }
+
+  function stalledPositive(v) {
+    var s = normAr(v);
+    if (!s) return false; // الحقل نفسه ناقص؛ لا نعاقب مرتين
+    if (NONE_WORDS.indexOf(s.replace(/[.\s]+$/, '')) >= 0) return false;
+    var nums = s.match(/\d+/g);
+    if (nums) return nums.some(function (x) { return +x > 0; });
+    return !/^لا\b|لايوجد|لا يوجد|ليس|بدون/.test(s);
+  }
+
+  function isMember(v) { return /^نعم/.test(normAr(v)); }
+
+  /** يعيد {applicable, completed, missing:[headers]} لزيارة واحدة. */
+  function rowCompleteness(row, items, cols, patterns) {
+    var applicable = 0, completed = 0, missing = [];
+    items.forEach(function (it) {
+      if (!it.include) return;
+      applicable++;
+      var v = row[it.col];
+      var ans = isAnswered(v, patterns);
+      if (ans) { completed++; return; }
+      if (it.type === 'اختياري') { completed++; return; }
+      if (it.type === 'مشروط') {
+        var need = true;
+        if (it.rule === 'ifFilled') need = false;
+        else if (it.rule === 'ifStalled') need = cols.stalledCount >= 0 && stalledPositive(row[cols.stalledCount]);
+        else if (it.rule === 'ifMember') need = cols.member >= 0 && isMember(row[cols.member]);
+        if (!need) { completed++; return; }
+      }
+      missing.push(it.header);
+    });
+    return { applicable: applicable, completed: completed, missing: missing };
+  }
+
+  // ------------------------------------------------------------- الحساب
+  function round1(x) { return Math.round(x * 1000) / 10; } // نسبة مئوية بمنزلة عشرية
+  function pct(a, b) { return b > 0 ? round1(a / b) : null; }
+
+  function compute(input) {
+    var header = input.header || [];
+    var rows = input.rows || [];
+    var S = input.settings || {};
+    var today = input.today || '';
+    var phase = S.phase || {};
+    var startDay = dayNum(phase.startDate || '2026-12-06');
+    var weeksCount = phase.weeks || 5;
+    var base = S.weeklyBase || 8;
+    var qpv = S.questionsPerVisit || 60;
+    var patterns = S.incompletePatterns || ['تعذر الحصول'];
+    var cols = findColumns(header);
+    var items = (S.items && S.items.length) ? S.items : defaultItems(header, rows);
+    var itemCount = items.filter(function (i) { return i.include; }).length;
+    var teams = S.teams || [];
+    var regionsList = S.regions || uniq(teams.map(function (t) { return t.region; }));
+    var statuses = (S.statuses && S.statuses.length) ? S.statuses : DEFAULT_STATUSES;
+    var statusMap = {};
+    statuses.forEach(function (s) { statusMap[normAr(s.status)] = !!s.counts; });
+    var match = buildMatcher(teams, S.support);
+    var issues = [];
+
+    function weekOf(iso) {
+      if (!iso) return 0;
+      return Math.floor((dayNum(iso) - startDay) / 7) + 1;
+    }
+    var currentWeek = Math.max(1, Math.min(weeksCount, weekOf(today) || 1));
+    var todayBeforeStart = today && dayNum(today) < startDay;
+
+    // ---- 1) تحويل الصفوف إلى زيارات
+    var visits = [];
+    rows.forEach(function (row, idx) {
+      var rowNo = idx + 2;
+      var name = clean(row[cols.coopName]);
+      if (!name && !clean(row[cols.timestamp])) return; // صف فارغ
+      var ts = clean(row[cols.timestamp]);
+      var tsDate = parseDate(ts);
+      var vDate = parseDate(row[cols.visitDate]);
+      if (!vDate) {
+        vDate = tsDate;
+        issues.push({ type: 'تاريخ', row: rowNo, coop: name, text: 'تاريخ الزيارة فارغ أو غير مقروء؛ اعتُمد تاريخ الإرسال' });
+      }
+      var week = weekOf(vDate);
+      if (week < 1 || week > weeksCount) {
+        issues.push({ type: 'تاريخ', row: rowNo, coop: name, text: 'تاريخ الزيارة ' + vDate + ' خارج فترة المرحلة' });
+        week = Math.max(1, Math.min(weeksCount, week));
+      }
+      var stRaw = clean(row[cols.visitStatus]);
+      var stKey = normAr(stRaw);
+      var counts = statusMap.hasOwnProperty(stKey) ? statusMap[stKey] : false;
+      if (!statusMap.hasOwnProperty(stKey)) {
+        issues.push({ type: 'حالة', row: rowNo, coop: name, text: 'حالة زيارة غير معرّفة: «' + (stRaw || 'فارغة') + '» ولم تُحتسب' });
+      }
+      var sup = match(row[cols.supervisor], vDate);
+      var region = regionOf(row[cols.region], regionsList);
+      var teamId = sup.teamId || '';
+      if (sup.kind === 'unknown') {
+        issues.push({ type: 'مشرف', row: rowNo, coop: name, text: 'اسم المشرف «' + sup.person + '» غير مطابق لقائمة المشرفين؛ احتُسبت الزيارة للمنطقة فقط' });
+      }
+      if (teamId) {
+        var t = teamById(teams, teamId);
+        if (t && region && t.region !== region) {
+          issues.push({ type: 'منطقة', row: rowNo, coop: name, text: 'منطقة التعاونية (' + region + ') تختلف عن منطقة فريق ' + t.id });
+        }
+        if (t) region = t.region;
+      } else if (sup.region) {
+        region = sup.region;
+      }
+      if (!region) issues.push({ type: 'منطقة', row: rowNo, coop: name, text: 'المنطقة غير مقروءة' });
+      var reg = toLatinDigits(clean(row[cols.regNo])).replace(/\D/g, '');
+      // رقم التسجيل قد يتكرر بين منطقتين في بيان المجلس، لذا يُقرن بالمنطقة
+      var key = reg.length >= 1 ? 'r' + reg + '|' + region : 'n' + normAr(name).replace(/[^؀-ۿa-z0-9]/g, '');
+      var comp = rowCompleteness(row, items, cols, patterns);
+      visits.push({
+        row: rowNo, ts: ts, date: vDate, week: week, status: stRaw, counts: counts,
+        coop: name, key: key, region: region, teamId: teamId, supKind: sup.kind, person: sup.person,
+        comp: comp
+      });
+    });
+
+    // ---- 2) إزالة التكرار: التعاونية تُحتسب مرة واحدة (أول زيارة محتسبة)، والاكتمال من آخر رد
+    var byKey = {};
+    visits.forEach(function (v) {
+      (byKey[v.key] = byKey[v.key] || []).push(v);
+    });
+    var counted = [];
+    Object.keys(byKey).forEach(function (k) {
+      var list = byKey[k].slice().sort(function (a, b) { return a.row - b.row; });
+      var firstCounted = null;
+      list.forEach(function (v) { if (v.counts && !firstCounted) firstCounted = v; });
+      if (list.length > 1) {
+        issues.push({ type: 'تكرار', row: list[list.length - 1].row, coop: list[0].coop,
+          text: 'للتعاونية ' + list.length + ' ردود (الصفوف ' + list.map(function (x) { return x.row; }).join('، ') + ')؛ احتُسبت مرة واحدة' });
+      }
+      if (firstCounted) {
+        var latest = list[list.length - 1];
+        firstCounted.compFinal = latest.comp;
+        counted.push(firstCounted);
+      }
+    });
+
+    // ---- 3) تجميع حسب الفريق والأسبوع
+    var T = {};
+    teams.forEach(function (t) {
+      T[t.id] = { id: t.id, weeks: [], cum: 0 };
+      for (var w = 1; w <= weeksCount; w++) T[t.id].weeks[w] = { achieved: 0, own: 0, support: 0, q: 0, qc: 0 };
+    });
+    var pool = {}; // زيارات المنطقة غير المنسوبة لفريق
+    regionsList.forEach(function (r) {
+      pool[r] = [];
+      for (var w = 1; w <= weeksCount; w++) pool[r][w] = { achieved: 0, q: 0, qc: 0 };
+    });
+    counted.forEach(function (v) {
+      var c = v.compFinal;
+      var q = c.applicable, qc = c.completed;
+      if (v.teamId && T[v.teamId]) {
+        var cell = T[v.teamId].weeks[v.week];
+        cell.achieved++; cell.q += q; cell.qc += qc;
+        if (v.supKind === 'support') cell.support++; else cell.own++;
+      } else if (v.region && pool[v.region]) {
+        var pc = pool[v.region][v.week];
+        pc.achieved++; pc.q += q; pc.qc += qc;
+      }
+    });
+
+    // ---- 4) المستهدفات الأسبوعية: الأساس + المرحَّل، بحد أقصى المتبقي من حصة الفريق
+    var overrides = {};
+    (S.targetOverrides || []).forEach(function (o) { overrides[o.teamId + '|' + o.week] = +o.target; });
+    teams.forEach(function (t) {
+      var tt = T[t.id], cumBefore = 0, carry = 0;
+      for (var w = 1; w <= weeksCount; w++) {
+        var cell = tt.weeks[w];
+        var remaining = Math.max(0, (t.quota || 0) - cumBefore);
+        var target = Math.min(base + carry, remaining);
+        var ov = overrides[t.id + '|' + w];
+        if (!isNaN(ov) && ov !== undefined) target = ov;
+        cell.target = target;
+        cell.carryIn = carry;
+        cell.gap = Math.max(0, target - cell.achieved);
+        cell.cumBefore = cumBefore;
+        cumBefore += cell.achieved;
+        cell.cumAfter = cumBefore;
+        carry = w < currentWeek ? cell.gap : 0; // المرحَّل يُعرف بعد انتهاء الأسبوع
+      }
+      tt.cum = cumBefore;
+    });
+
+    // ---- 5) بناء المستندات
+    var docs = {};
+    var weekDocs = [];
+    for (var w = 1; w <= weeksCount; w++) {
+      var wStart = isoFromDayNum(startDay + (w - 1) * 7);
+      var wEnd = isoFromDayNum(startDay + (w - 1) * 7 + 6);
+      if (phase.endDate && wEnd > phase.endDate) wEnd = phase.endDate;
+      var state = todayBeforeStart || w > currentWeek ? 'قادم' : (w === currentWeek ? 'جارٍ' : 'منتهٍ');
+      var teamRows = teams.map(function (t) {
+        var c = T[t.id].weeks[w];
+        return {
+          teamId: t.id, name: activeName(t, w === currentWeek ? today : wEnd), area: t.area, region: t.region,
+          target: c.target, achieved: c.achieved, support: c.support, gap: c.gap, carryIn: c.carryIn,
+          pct: pct(c.achieved, c.target), met: c.target > 0 && c.achieved >= c.target,
+          questions: c.q, completed: c.qc, completeness: pct(c.qc, c.q),
+          cumAchieved: c.cumAfter, quota: t.quota, quotaPct: pct(c.cumAfter, t.quota)
+        };
+      });
+      var regionRows = regionsList.map(function (r) {
+        var rows_ = teamRows.filter(function (x) { return x.region === r; });
+        var p = pool[r][w];
+        var target = sum(rows_, 'target');
+        var achieved = sum(rows_, 'achieved') + p.achieved;
+        var q = sum(rows_, 'questions') + p.q, qc = sum(rows_, 'completed') + p.qc;
+        var cumA = 0;
+        for (var k = 1; k <= w; k++) cumA += pool[r][k].achieved;
+        cumA += sum(rows_, 'cumAchieved');
+        var quota = sum(rows_, 'quota');
+        return {
+          region: r, target: target, achieved: achieved, unassigned: p.achieved,
+          gap: Math.max(0, target - achieved), pct: pct(achieved, target),
+          questions: q, completed: qc, completeness: pct(qc, q),
+          cumAchieved: cumA, quota: quota, quotaPct: pct(cumA, quota),
+          teamsMet: rows_.filter(function (x) { return x.met; }).length, teams: rows_.length
+        };
+      });
+      var wT = sum(regionRows, 'target'), wA = sum(regionRows, 'achieved');
+      var wQ = sum(regionRows, 'questions'), wQC = sum(regionRows, 'completed');
+      var cumAch = sum(regionRows, 'cumAchieved');
+      var doc = {
+        week: w, label: 'الأسبوع ' + ORD[w], start: wStart, end: wEnd, state: state,
+        target: wT, achieved: wA, gap: Math.max(0, wT - wA), pct: pct(wA, wT),
+        teamsMet: teamRows.filter(function (x) { return x.met; }).length, teamsCount: teamRows.length,
+        questions: wQ, completed: wQC, completeness: pct(wQC, wQ),
+        cumAchieved: cumAch, phaseTarget: phase.target || sum(teams, 'quota'),
+        cumPct: pct(cumAch, phase.target || sum(teams, 'quota')),
+        regions: regionRows, teams: teamRows
+      };
+      weekDocs.push(doc);
+      docs['weeks/w' + w] = doc;
+    }
+
+    // ---- 6) الفجوات والإجراءات التصحيحية
+    var actions = S.actions || [];
+    for (var gw = 1; gw <= weeksCount; gw++) {
+      var wd = weekDocs[gw - 1];
+      var gaps = [];
+      wd.regions.forEach(function (r) {
+        var teamGaps = wd.teams.filter(function (t) { return t.region === r.region && t.gap > 0; });
+        var acts = actions.filter(function (a) { return +a.week === gw && a.region === r.region; });
+        if (r.gap <= 0 && !acts.length) return;
+        gaps.push({
+          region: r.region, gap: r.gap, target: r.target, achieved: r.achieved,
+          teams: teamGaps.map(function (t) { return { teamId: t.teamId, name: t.name, gap: t.gap, achieved: t.achieved, target: t.target }; }),
+          actions: acts.map(function (a) { return { teamId: a.teamId || '', cause: a.cause || '', action: a.action || '', owner: a.owner || '', status: a.status || '' }; }),
+          needsAction: r.gap > 0 && wd.state !== 'قادم' && acts.length === 0
+        });
+      });
+      docs['gaps/w' + gw] = {
+        week: gw, state: wd.state, totalGap: wd.gap,
+        carriedToNext: gw < weeksCount ? sum(weekDocs[gw].teams, 'carryIn') : 0,
+        rows: gaps
+      };
+    }
+
+    // ---- 7) ملفات الفرق والمناطق والإجمالي
+    teams.forEach(function (t) {
+      var tt = T[t.id], q = 0, qc = 0, own = 0, supp = 0, series = [];
+      for (var w = 1; w <= weeksCount; w++) {
+        var c = tt.weeks[w];
+        q += c.q; qc += c.qc; own += c.own; supp += c.support;
+        series.push({ week: w, target: c.target, achieved: c.achieved, gap: c.gap });
+      }
+      docs['teams/' + t.id] = {
+        teamId: t.id, name: activeName(t, today), area: t.area, region: t.region, quota: t.quota,
+        email: (activeMember(t, today) || {}).email || '',
+        members: t.members.map(function (m) { return { name: m.name, from: m.from || '', to: m.to || '' }; }),
+        cumAchieved: tt.cum, own: own, support: supp, quotaPct: pct(tt.cum, t.quota),
+        remaining: Math.max(0, t.quota - tt.cum),
+        questions: q, completed: qc, completeness: pct(qc, q), series: series
+      };
+    });
+    regionsList.forEach(function (r) {
+      var cur = weekDocs[currentWeek - 1].regions.filter(function (x) { return x.region === r; })[0];
+      docs['regions/' + regionId(r)] = {
+        region: r, quota: cur.quota, cumAchieved: cur.cumAchieved, quotaPct: cur.quotaPct,
+        questions: sumWeeks(weekDocs, r, 'questions'), completed: sumWeeks(weekDocs, r, 'completed'),
+        completeness: pct(sumWeeks(weekDocs, r, 'completed'), sumWeeks(weekDocs, r, 'questions'))
+      };
+    });
+    var totQ = sum(weekDocs, 'questions'), totQC = sum(weekDocs, 'completed');
+    var cw = weekDocs[currentWeek - 1];
+    docs['overall/current'] = {
+      phaseName: phase.name || 'المرحلة الأولى', phaseTarget: cw.phaseTarget,
+      cumAchieved: cw.cumAchieved, cumPct: cw.cumPct,
+      questionsTarget: cw.cumAchieved * qpv, questions: totQ, completed: totQC, completeness: pct(totQC, totQ),
+      questionsPerVisit: qpv, itemsCount: itemCount,
+      currentWeek: currentWeek, weeksCount: weeksCount,
+      responses: visits.length, countedVisits: counted.length,
+      notCounted: visits.filter(function (v) { return !v.counts; }).length
+    };
+    docs['quality/current'] = {
+      issues: issues.slice(0, 200), issuesCount: issues.length,
+      topMissing: topMissing(counted, 8),
+      lowCompleteness: counted.filter(function (v) { return v.compFinal.applicable && v.compFinal.completed / v.compFinal.applicable < 0.8; })
+        .map(function (v) { return { row: v.row, coop: v.coop, teamId: v.teamId, completeness: pct(v.compFinal.completed, v.compFinal.applicable), missing: v.compFinal.missing.length }; })
+        .slice(0, 30)
+    };
+    docs['news/current'] = { items: (S.news || []).slice(0, 10) };
+
+    if (itemCount !== qpv) {
+      issues.push({ type: 'إعداد', row: 0, coop: '', text: 'عدد البنود المحتسبة ' + itemCount + ' بينما المعتمد ' + qpv + ' بندًا لكل زيارة؛ راجع تبويب «بنود النموذج»' });
+      docs['quality/current'].issuesCount = issues.length;
+      docs['quality/current'].issues = issues.slice(0, 200);
+    }
+
+    return { docs: docs, debug: { cols: cols, items: items, visits: visits, counted: counted.length, currentWeek: currentWeek } };
+  }
+
+  var ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+
+  function topMissing(counted, n) {
+    var m = {};
+    counted.forEach(function (v) { v.compFinal.missing.forEach(function (h) { m[h] = (m[h] || 0) + 1; }); });
+    return Object.keys(m).map(function (h) { return { item: h, count: m[h] }; })
+      .sort(function (a, b) { return b.count - a.count; }).slice(0, n);
+  }
+
+  function sumWeeks(weekDocs, r, f) {
+    var s = 0;
+    weekDocs.forEach(function (w) { w.regions.forEach(function (x) { if (x.region === r) s += x[f] || 0; }); });
+    return s;
+  }
+
+  function activeMember(t, date) {
+    var list = t.members || [];
+    for (var i = list.length - 1; i >= 0; i--) {
+      var m = list[i];
+      if ((!m.from || !date || date >= m.from) && (!m.to || !date || date <= m.to)) return m;
+    }
+    return list[list.length - 1];
+  }
+  function activeName(t, date) { var m = activeMember(t, date); return m ? m.name : t.id; }
+  function teamById(teams, id) { for (var i = 0; i < teams.length; i++) if (teams[i].id === id) return teams[i]; return null; }
+  function sum(a, f) { var s = 0; a.forEach(function (x) { s += +x[f] || 0; }); return s; }
+  function uniq(a) { var o = []; a.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
+  function regionId(r) {
+    var map = { 'الرياض': 'riyadh', 'القصيم': 'qassim', 'حائل': 'hail', 'الشرقية': 'eastern', 'المدينة المنورة': 'madinah',
+      'مكة المكرمة': 'makkah', 'عسير': 'asir', 'الجوف': 'jouf', 'تبوك': 'tabuk', 'الحدود الشمالية': 'northern',
+      'جازان': 'jazan', 'نجران': 'najran', 'الباحة': 'baha' };
+    return map[r] || ('r' + Math.abs(hashStr(r)));
+  }
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; } return h; }
+
+  return {
+    compute: compute, defaultItems: defaultItems, findColumns: findColumns,
+    normAr: normAr, nameTokens: nameTokens, parseDate: parseDate, clean: clean,
+    regionId: regionId, DEFAULT_STATUSES: DEFAULT_STATUSES
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = GAP_KPI;
+
+</script>
+<script>
+// dashboard.js — عرض اللوحة. لا يعرف شيئًا عن Firebase؛ يستقبل المستندات عبر update() ويعيد الرسم.
+const RIYADH = 'Asia/Riyadh';
+const fmtDateTime = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', {
+  timeZone: RIYADH, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  hour: 'numeric', minute: '2-digit', second: '2-digit'
+});
+const fmtDay = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = (x) => (x === null || x === undefined || Number.isNaN(x)) ? '—' : Number(x).toLocaleString('en-US');
+const p = (x) => (x === null || x === undefined) ? '—' : `${Number(x).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+const num = (v, k) => `<span class="num" data-k="${k}">${v}</span>`;
+const txt = (v, k) => `<span data-k="${k}">${v}</span>`;
+const toDate = (v) => !v ? null : v.toDate ? v.toDate() : v.__ts ? new Date(v.__ts) : v.seconds ? new Date(v.seconds * 1000) : new Date(v);
+const dayLabel = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return fmtDay.format(new Date(Date.UTC(y, m - 1, d))); };
+const plural = (k, one, two, few, many) => k === 1 ? one : k === 2 ? two : (k >= 3 && k <= 10) ? few : many;
+const visitsWord = (k) => plural(k, 'زيارة', 'زيارتان', 'زيارات', 'زيارة');
+
+function createDashboard(root, opts = {}) {
+  const state = {
+    meta: null, overall: null, quality: null, news: null,
+    weeks: {}, gaps: {}, teams: {}, regions: {},
+    selectedWeek: null, userPicked: false, supView: 'week',
+    connected: true, lastReceived: null, latencyLog: []
+  };
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  document.body.appendChild(tip);
+
+  root.addEventListener('click', (e) => {
+    const wt = e.target.closest('[data-week]');
+    if (wt && !wt.disabled) { state.selectedWeek = +wt.dataset.week; state.userPicked = true; render(true); return; }
+    const sv = e.target.closest('[data-supview]');
+    if (sv) { state.supView = sv.dataset.supview; render(true); return; }
+    if (e.target.closest('[data-signout]') && opts.onSignOut) opts.onSignOut();
+    if (e.target.closest('[data-refresh]') && opts.onRefresh) opts.onRefresh();
+  });
+  root.addEventListener('mousemove', (e) => {
+    const t = e.target.closest('[data-tip]');
+    if (!t) { tip.classList.remove('on'); return; }
+    tip.innerHTML = t.dataset.tip;
+    tip.classList.add('on');
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 14);
+    tip.style.left = `${Math.max(10, x)}px`;
+    tip.style.top = `${e.clientY + 16}px`;
+  });
+  root.addEventListener('mouseleave', () => tip.classList.remove('on'));
+
+  let pending = null;
+  function update(kind, id, data) {
+    if (['meta', 'overall', 'quality', 'news'].includes(kind)) state[kind] = data;
+    else if (data === null) delete state[kind][id];
+    else state[kind][id] = data;
+    if (kind === 'meta' && data) {
+      state.lastReceived = new Date();
+      const ev = data.event || {};
+      const src = toDate(ev.sourceAt), com = toDate(ev.committedAt);
+      if (src && ev.type && ev.type !== 'مزامنة دورية') {
+        state.latencyLog.unshift({ type: ev.type, total: (state.lastReceived - src) / 1000, push: com ? (state.lastReceived - com) / 1000 : null, at: state.lastReceived });
+        state.latencyLog = state.latencyLog.slice(0, 5);
+      }
+    }
+    if (!pending) pending = requestAnimationFrame(() => { pending = null; render(false); });
+  }
+  function setConnected(ok) { state.connected = ok; render(true); }
+
+  // ------------------------------------------------------------ الرسم
+  function render(quiet) {
+    const before = {};
+    if (!quiet) root.querySelectorAll('[data-k]').forEach((el) => { before[el.dataset.k] = el.textContent; });
+    root.innerHTML = view();
+    if (!quiet) {
+      root.querySelectorAll('[data-k]').forEach((el) => {
+        if (el.dataset.k in before && before[el.dataset.k] !== el.textContent) el.classList.add('flash');
+      });
+    }
+    if (opts.onRender) opts.onRender(state);
+  }
+
+  function view() {
+    const o = state.overall;
+    if (!o || !Object.keys(state.weeks).length) return header() + '<main><div class="card loading">جارٍ تحميل المؤشرات…</div></main>';
+    if (!state.userPicked || (state.selectedWeek !== 0 && !state.weeks[state.selectedWeek])) state.selectedWeek = o.currentWeek;
+    if (state.selectedWeek === 0 && state.weeks[o.currentWeek]) {
+      return header() + `<main>
+      ${weekTabs(o)}
+      ${totalKpis(o)}
+      ${newsBox()}
+      ${totalRegions(o)}
+      ${totalSupervisors(o)}
+      ${weeksSection()}
+      ${completenessSection()}
+    </main>${footer()}${diagPanel()}`;
+    }
+    const w = state.weeks[state.selectedWeek];
+    return header() + `<main>
+      ${weekTabs(o)}
+      ${kpis(w, o)}
+      ${newsBox()}
+      ${regionsSection(w)}
+      ${supervisorsSection(w)}
+      ${weeksSection()}
+      ${completenessSection()}
+    </main>${footer()}${diagPanel()}`;
+  }
+
+  function header() {
+    const m = state.meta;
+    const up = m ? toDate(m.updatedAt) : null;
+    const u = opts.user || {};
+    const envNote = opts.env === 'test' ? ' — <b>بيئة الاختبار</b>' : '';
+    return `<header class="topbar"><div class="topbar-row">
+        <img class="logo-council" src="${(opts.logos && opts.logos.council) || (opts.assets || '') + 'assets/council-logo-white.svg'}" alt="مجلس الجمعيات التعاونية">
+        <div class="sep"></div>
+        <div class="titles"><h1>لوحة متابعة المسح الميداني الشامل للتعاونيات</h1>
+          <div class="sub">${esc((m && m.phaseName) || (state.overall && state.overall.phaseName) || '')}${envNote}</div></div>
+        ${u.email ? `<div class="user-chip"><span>${esc(u.name || u.email)}</span><button data-signout>خروج</button></div>` : ''}
+        <img class="logo-gap" src="${(opts.logos && opts.logos.gap) || (opts.assets || '') + 'assets/gap-logo-white.svg'}" alt="جاب">
+      </div>
+      <div class="statusline">
+        <span class="live ${state.connected ? '' : 'off'}"><span class="dot"></span>${state.connected ? 'نسخة عامة · تُحدَّث كل ساعتين' : 'انقطع الاتصال — يُعاد المحاولة'}</span>
+        <span class="updated">آخر تحديث للبيانات: <b data-k="updatedAt">${up ? esc(fmtDateTime.format(up)) : '—'}</b> بتوقيت الرياض</span>
+        ${m && m.lastResponse ? `<span class="updated">آخر رد مستلم: <b data-k="lastResp">${esc(m.lastResponse)}</b></span>` : ''}
+        ${opts.onRefresh ? '<button class="refresh" data-refresh>تحديث الآن</button>' : ''}
+      </div></header>`;
+  }
+
+  function weekTabs(o) {
+    const first = state.weeks[1];
+    let html = '<nav class="weektabs" role="tablist" aria-label="الأسابيع">';
+    html += `<button class="weektab total" role="tab" data-week="0" aria-selected="${state.selectedWeek === 0}">
+        <span class="wt">الإجمالي</span><span class="wd">${first ? dayLabel(first.start) : ''} – اليوم</span><span class="ws cur">كل الأسابيع</span></button>`;
+    for (let i = 1; i <= o.weeksCount; i++) {
+      const w = state.weeks[i];
+      if (!w) continue;
+      const cls = w.state === 'جارٍ' ? 'ws cur' : 'ws';
+      html += `<button class="weektab" role="tab" data-week="${i}" aria-selected="${i === state.selectedWeek}" ${w.state === 'قادم' ? 'disabled' : ''}>
+        <span class="wt">${esc(w.label)}</span><span class="wd">${dayLabel(w.start)} – ${dayLabel(w.end)}</span><span class="${cls}">${esc(w.state)}</span></button>`;
+    }
+    return html + '</nav>';
+  }
+
+
+  // ------------------------------------------------ عرض «الإجمالي»: كل الأسابيع حتى اليوم
+  function startedWeeks() {
+    return Object.values(state.weeks).filter((w) => w.state !== 'قادم').sort((a, b) => a.week - b.week);
+  }
+
+  function totalKpis(o) {
+    const weeks = startedWeeks();
+    const closed = weeks.filter((w) => w.state === 'منتهٍ');
+    const remaining = Math.max(0, o.phaseTarget - o.cumAchieved);
+    const weeksLeft = Math.max(1, o.weeksCount - o.currentWeek + 1);
+    const rate = Math.ceil(remaining / weeksLeft);
+    const avg = closed.length ? Math.round(closed.reduce((a, w) => a + w.achieved, 0) / closed.length) : null;
+    const last = state.weeks[o.weeksCount];
+    return `<section class="kpis">
+      <div class="card kpi hero"><div class="label">الإنجاز الإجمالي للمرحلة</div>
+        <div class="value">${num(p(o.cumPct), 'T.pct')}</div>
+        <div class="detail">إجمالي الزيارات المنفذة: <b>${num(n(o.cumAchieved), 'T.ach')}</b> من <b>${n(o.phaseTarget)}</b> تعاونية</div>
+        <div class="meter purple"><span style="width:${Math.min(100, o.cumPct || 0)}%"></span></div></div>
+      <div class="card kpi"><div class="label">المتبقي من مستهدف المرحلة</div>
+        <div class="value">${num(n(remaining), 'T.rem')}</div>
+        <div class="detail">${txt(visitsWord(remaining), 'T.remw')}${last ? ` حتى ${dayLabel(last.end)}` : ''}</div></div>
+      <div class="card kpi"><div class="label">المعدل المطلوب أسبوعيًا</div>
+        <div class="value">${num(n(rate), 'T.rate')}</div>
+        <div class="detail">${txt(`زيارة في كل أسبوع من ${weeksLeft} أسابيع متبقية${avg !== null ? ` · المتوسط المحقق ${avg}` : ''}`, 'T.ratew')}</div></div>
+      <div class="card kpi"><div class="label">اكتمال البيانات الإجمالي</div>
+        <div class="value">${num(p(o.completeness), 'T.comp')}</div>
+        <div class="detail"><b>${num(n(o.completed), 'T.qc')}</b> من <b>${num(n(o.questions), 'T.q')}</b> بندًا</div>
+        <div class="meter gold"><span style="width:${Math.min(100, o.completeness || 0)}%"></span></div></div>
+      <div class="card kpi"><div class="label">الردود المستلمة</div>
+        <div class="value">${num(n(o.responses), 'T.resp')}</div>
+        <div class="detail">${txt(`احتُسب منها ${n(o.countedVisits)} زيارة${o.notCounted ? `، ولم يُحتسب ${n(o.notCounted)} حسب الحالة` : ''}`, 'T.respw')}</div></div>
+    </section>`;
+  }
+
+  function totalRegions(o) {
+    const cur = state.weeks[o.currentWeek];
+    const weeks = startedWeeks();
+    const cards = cur.regions.map((r) => {
+      const reg = Object.values(state.regions).find((x) => x.region === r.region) || {};
+      const k = `T.r.${r.region}`;
+      const perWeek = weeks.map((w) => {
+        const x = w.regions.find((y) => y.region === r.region) || {};
+        return `${esc(w.label.replace('الأسبوع ', ''))}: ${n(x.achieved)} من ${n(x.target)}`;
+      }).join(' · ');
+      return `<div class="region">
+        <div class="region-head"><h3>${esc(r.region)}</h3><span class="pct">${num(p(r.quotaPct), k + '.pct')}</span></div>
+        <div class="meter purple"><span style="width:${Math.min(100, r.quotaPct || 0)}%"></span></div>
+        <div class="row"><span>إجمالي المنفذ من حصة المنطقة</span><b>${num(`${n(r.cumAchieved)} / ${n(r.quota)}`, k + '.cum')}</b></div>
+        <div class="row"><span>المتبقي من الحصة</span><b>${num(n(Math.max(0, r.quota - r.cumAchieved)), k + '.rem')}</b></div>
+        <div class="row"><span>اكتمال البيانات الإجمالي</span><b>${num(p(reg.completeness), k + '.comp')}</b></div>
+        <div class="row" style="display:block;font-size:12px;margin-top:10px">${txt(perWeek, k + '.wk')}</div>
+      </div>`;
+    }).join('');
+    return `<section class="card section"><h2>الإجمالي حسب المنطقة</h2>
+      <p class="hint">كل الزيارات المنفذة منذ بداية المرحلة. النسبة = إجمالي المنفذ ÷ حصة المنطقة من التعاونيات.</p>
+      <div class="regions">${cards}</div></section>`;
+  }
+
+  function totalSupervisors(o) {
+    const cur = state.weeks[o.currentWeek];
+    const weeks = startedWeeks();
+    const me = (opts.user && opts.user.teamId) || '';
+    let rows = '', lastRegion = null;
+    const sums = weeks.map(() => ({ a: 0, t: 0 }));
+    let tA = 0, tQ = 0, tQs = 0, tQc = 0;
+    cur.teams.forEach((ct) => {
+      const t = state.teams[ct.teamId];
+      if (!t) return;
+      if (t.region !== lastRegion) { rows += `<tr class="group"><td colspan="${weeks.length + 5}">${esc(t.region)}</td></tr>`; lastRegion = t.region; }
+      const k = `T.t.${t.teamId}`;
+      const cells = weeks.map((w, i) => {
+        const x = w.teams.find((y) => y.teamId === t.teamId) || {};
+        sums[i].a += x.achieved || 0; sums[i].t += x.target || 0;
+        const cls = w.state === 'منتهٍ' && x.target ? (x.met ? 'good' : (x.pct || 0) >= 85 ? 'warn' : 'crit') : 'neutral';
+        return `<td class="n"><span class="badge ${cls}" data-tip="${esc(w.label)}: ${n(x.achieved)} من ${n(x.target)}">${num(`${n(x.achieved)}/${n(x.target)}`, k + '.w' + w.week)}</span></td>`;
+      }).join('');
+      tA += t.cumAchieved; tQ += t.quota; tQs += t.questions; tQc += t.completed;
+      const replaced = (t.members || []).length > 1 ? `<span class="pill" data-tip="${esc(t.members.map((m) => m.name + (m.from ? ' من ' + dayLabel(m.from) : '') + (m.to ? ' حتى ' + dayLabel(m.to) : '')).join('<br>'))}">استبدال</span>` : '';
+      rows += `<tr class="${t.teamId === me ? 'me' : ''}"><td class="who"><b>${esc(t.name)}${replaced}</b><small>${esc(t.area)} · ${esc(t.teamId)}</small></td>
+        ${cells}
+        <td class="n"><b>${num(n(t.cumAchieved), k + '.a')}</b></td>
+        <td class="n">${n(t.quota)}</td>
+        <td><div class="bullet" data-tip="${esc(t.name)}<br>${n(t.cumAchieved)} من ${n(t.quota)} (${p(t.quotaPct)})"><div class="trk" style="width:100%"></div><div class="bar" style="width:${Math.min(100, t.quotaPct || 0)}%"></div></div><div class="num" style="font-size:12px;color:var(--text-2)" data-k="${k}.p">${p(t.quotaPct)}</div></td>
+        <td class="n">${compBadge(t.completeness)}</td></tr>`;
+    });
+    rows += `<tr class="group"><td>الإجمالي</td>${sums.map((s) => `<td class="n">${n(s.a)}/${n(s.t)}</td>`).join('')}<td class="n">${n(tA)}</td><td class="n">${n(tQ)}</td><td class="n">${p(tQ ? Math.round(tA / tQ * 1000) / 10 : null)}</td><td class="n">${p(tQs ? Math.round(tQc / tQs * 1000) / 10 : null)}</td></tr>`;
+    const heads = weeks.map((w) => `<th class="n">${esc(w.label)}<br><small style="font-weight:400">المنفذ/المستهدف</small></th>`).join('');
+    return `<section class="card section"><h2>إجمالي الزيارات لكل مشرف</h2>
+      <p class="hint">زيارات كل أسبوع بجانب الإجمالي منذ بداية المرحلة، مقارنة بحصة الفريق من التعاونيات.</p>
+      <div class="tablewrap"><table><thead><tr><th>المشرف</th>${heads}<th class="n">الإجمالي</th><th class="n">الحصة</th><th>التقدم في الحصة</th><th class="n">اكتمال البيانات</th></tr></thead>
+      <tbody>${rows}</tbody></table></div></section>`;
+  }
+
+  function totalGaps() {
+    const weeks = startedWeeks();
+    const current = weeks.find((w) => w.state === 'جارٍ');
+    let body = '', closedGap = 0;
+    weeks.filter((w) => w.state === 'منتهٍ').forEach((w) => {
+      const g = state.gaps[w.week];
+      if (!g || !g.rows.length) return;
+      closedGap += g.totalGap || 0;
+      body += g.rows.map((r) => {
+        const acts = r.actions.length
+          ? `<ul class="acts">${r.actions.map((a) => `<li>${esc(a.action)} ${a.status ? `<span class="badge ${/منف|مغلق|تم/.test(a.status) ? 'good' : 'warn'}">${esc(a.status)}</span>` : ''}</li>`).join('')}</ul>`
+          : (w.state === 'منتهٍ' ? '<span class="badge crit"><span class="ic">!</span>بانتظار إجراء تصحيحي</span>' : '<span style="color:var(--text-2);font-size:13px">الأسبوع جارٍ</span>');
+        return `<tr class="gap-row"><td><b>${esc(w.label)}</b><div style="font-size:12px;color:var(--text-2)">${esc(r.region)}</div></td>
+          <td class="n"><div class="gapnum">${n(r.gap)}<small>${w.state === 'منتهٍ' ? 'فجوة' : 'متبقٍ'}</small></div></td><td>${acts}</td></tr>`;
+      }).join('');
+    });
+    const head = `<div class="carry">إجمالي الزيارات غير المنفذة في الأسابيع المنتهية: <b class="num">${n(closedGap)}</b>، ورُحّلت إلى الأسابيع التالية.${current ? ` والمتبقي في ${esc(current.label)} الجاري: <b class="num">${n(current.gap)}</b> من <b class="num">${n(current.target)}</b>.` : ''}</div>`;
+    return `<section class="card section"><h2>الفجوات والإجراءات عبر الأسابيع</h2>
+      <p class="hint">فجوات الأسابيع المنتهية والإجراءات التصحيحية المتخذة لها.</p>
+      ${body ? `<div class="tablewrap"><table><thead><tr><th>الأسبوع والمنطقة</th><th class="n">الفجوة</th><th>الإجراءات</th></tr></thead><tbody>${body}</tbody></table></div>` : '<div class="empty">لا توجد فجوات.</div>'}
+      ${head}</section>`;
+  }
+
+  function kpis(w, o) {
+    const closed = w.state === 'منتهٍ';
+    return `<section class="kpis">
+      <div class="card kpi hero"><div class="label">نسبة الإنجاز الأسبوعي — ${esc(w.label)}</div>
+        <div class="value">${num(p(w.pct), 'w.pct')}</div>
+        <div class="detail">الزيارات المنفذة: <b>${num(n(w.achieved), 'w.ach')}</b> من <b>${num(n(w.target), 'w.tgt')}</b>${paceNote(w)}</div>
+        <div class="meter"><span style="width:${Math.min(100, w.pct || 0)}%"></span></div></div>
+      <div class="card kpi"><div class="label">تحقيق المستهدف العام للمرحلة</div>
+        <div class="value">${num(p(w.cumPct), 'w.cum')}</div>
+        <div class="detail"><b>${num(n(w.cumAchieved), 'w.cumA')}</b> من <b>${n(w.phaseTarget)}</b> تعاونية حتى نهاية الأسبوع</div>
+        <div class="meter purple"><span style="width:${Math.min(100, w.cumPct || 0)}%"></span></div></div>
+      <div class="card kpi"><div class="label">اكتمال البيانات</div>
+        <div class="value">${num(p(w.completeness), 'w.comp')}</div>
+        <div class="detail"><b>${num(n(w.completed), 'w.qc')}</b> من <b>${num(n(w.questions), 'w.q')}</b> بندًا · التراكمي ${num(p(o.completeness), 'o.comp')}</div>
+        <div class="meter gold"><span style="width:${Math.min(100, w.completeness || 0)}%"></span></div></div>
+      <div class="card kpi"><div class="label">${closed ? 'الزيارات غير المنفذة' : 'الزيارات المتبقية للأسبوع'}</div>
+        <div class="value">${num(n(w.gap), 'w.gap')}</div>
+        <div class="detail">${closed ? 'رُحّلت إلى الأسبوع التالي' : 'لاستكمال المستهدف الأسبوعي'}</div></div>
+      <div class="card kpi"><div class="label">مشرفون حققوا المستهدف</div>
+        <div class="value">${num(n(w.teamsMet), 'w.met')}<span style="font-size:18px;color:var(--text-2);font-weight:500"> من ${n(w.teamsCount)}</span></div>
+        <div class="detail">${closed ? 'حققوا المستهدف الأسبوعي كاملًا' : 'حتى الآن هذا الأسبوع'}</div></div>
+    </section>`;
+  }
+
+  function paceNote(w) {
+    if (w.state !== 'جارٍ' || !state.meta || !state.meta.today) return '';
+    const [y, m, d] = state.meta.today.split('-').map(Number), [sy, sm, sd] = w.start.split('-').map(Number);
+    const day = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1;
+    if (day < 1) return '';
+    const work = Math.min(5, day);
+    return ` · <span data-k="w.pace">مضى ${work} من 5 أيام عمل</span>`;
+  }
+
+  function newsBox() {
+    const items = (state.news && state.news.items) || [];
+    if (!items.length) return '';
+    return items.slice(0, 2).map((it) => `<div class="news"><b>مستجدات ${it.date ? '· ' + dayLabel(it.date) : ''}</b><span>${esc(it.text)}</span></div>`).join('');
+  }
+
+  function regionsSection(w) {
+    const cards = w.regions.map((r) => {
+      const reg = Object.values(state.regions).find((x) => x.region === r.region) || {};
+      const k = `r.${r.region}`;
+      return `<div class="region">
+        <div class="region-head"><h3>${esc(r.region)}</h3><span class="pct">${num(p(r.pct), k + '.pct')}</span></div>
+        <div class="meter"><span style="width:${Math.min(100, r.pct || 0)}%"></span></div>
+        <div class="row"><span>المنفذ من المستهدف الأسبوعي</span><b>${num(`${n(r.achieved)} / ${n(r.target)}`, k + '.wk')}</b></div>
+        <div class="row"><span>${w.state === 'منتهٍ' ? 'الفجوة' : 'المتبقي'}</span><b>${num(n(r.gap), k + '.gap')}</b></div>
+        <div class="row"><span>التراكمي من حصة المنطقة</span><b>${num(`${n(r.cumAchieved)} / ${n(r.quota)}`, k + '.cum')} · ${num(p(r.quotaPct), k + '.cq')}</b></div>
+        <div class="row"><span>اكتمال البيانات</span><b>${num(p(r.completeness), k + '.comp')}</b></div>
+        <div class="row"><span>مشرفون حققوا المستهدف</span><b>${txt(`${r.teamsMet} من ${r.teams}`, k + '.met')}</b></div>
+        ${r.unassigned ? `<div class="row"><span>زيارات غير منسوبة لمشرف</span><b>${n(r.unassigned)}</b></div>` : ''}
+        ${reg.completeness !== undefined ? '' : ''}
+      </div>`;
+    }).join('');
+    return `<section class="card section"><h2>الأداء حسب المنطقة</h2>
+      <p class="hint">${esc(w.label)} (${dayLabel(w.start)} – ${dayLabel(w.end)}). النسبة = الزيارات المنفذة ÷ المستهدف الأسبوعي.</p>
+      <div class="regions">${cards}</div></section>`;
+  }
+
+  function status(t, w) {
+    if (w.state === 'قادم') return '<span class="badge neutral">لم يبدأ</span>';
+    if (!t.target) return t.cumAchieved >= t.quota ? '<span class="badge good"><span class="ic">✓</span>اكتملت الحصة</span>' : '<span class="badge neutral">—</span>';
+    if (t.met) return '<span class="badge good"><span class="ic">✓</span>حقق المستهدف</span>';
+    if (w.state === 'جارٍ') return '<span class="badge neutral"><span class="ic">●</span>جارٍ</span>';
+    if ((t.pct || 0) >= 85) return '<span class="badge warn"><span class="ic">▲</span>قريب من المستهدف</span>';
+    return '<span class="badge crit"><span class="ic">▼</span>دون المستهدف</span>';
+  }
+  function compBadge(c) {
+    if (c === null || c === undefined) return '—';
+    const cls = c >= 95 ? 'good' : c >= 90 ? 'warn' : 'crit';
+    return `<span class="badge ${cls}">${p(c)}</span>`;
+  }
+
+  function supervisorsSection(w) {
+    const me = (opts.user && opts.user.teamId) || '';
+    const maxV = Math.max(1, ...w.teams.map((t) => Math.max(t.target, t.achieved)));
+    let rowsHtml = '';
+    let lastRegion = null;
+    if (state.supView === 'week') {
+      w.teams.forEach((t) => {
+        if (t.region !== lastRegion) { rowsHtml += `<tr class="group"><td colspan="8">${esc(t.region)}</td></tr>`; lastRegion = t.region; }
+        const k = `t.${t.teamId}`;
+        const team = state.teams[t.teamId] || {};
+        const replaced = (team.members || []).length > 1 ? `<span class="pill" data-tip="${esc(team.members.map((m) => m.name + (m.from ? ' من ' + dayLabel(m.from) : '') + (m.to ? ' حتى ' + dayLabel(m.to) : '')).join('<br>'))}">استبدال</span>` : '';
+        const tipTxt = `${esc(t.name)}<br>المستهدف ${n(t.target)}${t.carryIn ? ` (منها ${n(t.carryIn)} مرحّلة)` : ''}<br>المنفذ ${n(t.achieved)}${t.support ? ` (منها ${n(t.support)} مساندة)` : ''}`;
+        rowsHtml += `<tr class="${t.teamId === me ? 'me' : ''}">
+          <td class="who"><b>${esc(t.name)}${replaced}</b><small>${esc(t.area)} · ${esc(t.teamId)}</small></td>
+          <td class="n">${num(n(t.target), k + '.tgt')}${t.carryIn ? `<div style="font-size:11px;color:var(--text-2)">+${n(t.carryIn)} مرحّلة</div>` : ''}</td>
+          <td class="n">${num(n(t.achieved), k + '.ach')}${t.support ? `<div style="font-size:11px;color:var(--text-2)">منها ${n(t.support)} مساندة</div>` : ''}</td>
+          <td data-tip="${tipTxt}"><div class="bullet">
+            <div class="trk" style="width:100%"></div>
+            <div class="bar" style="width:${t.target ? Math.min(100, (t.achieved / t.target) * 100) : 0}%"></div>
+            ${t.target ? `<div class="tgt" style="inset-inline-start:100%"></div>` : ''}</div></td>
+          <td class="n">${num(p(t.pct), k + '.pct')}</td>
+          <td class="n">${num(n(t.gap), k + '.gap')}</td>
+          <td class="n">${compBadge(t.completeness)}</td>
+          <td>${status(t, w)}</td></tr>`;
+      });
+      return `<section class="card section"><h2>أداء المشرفين</h2>
+        <p class="hint">${viewToggle()} المستهدف الأسبوعي = 8 زيارات + المرحّل من الأسبوع السابق، بحد أقصى المتبقي من حصة الفريق. الخط المتقطع يمثل المستهدف.</p>
+        <div class="tablewrap"><table><thead><tr><th>المشرف</th><th class="n">المستهدف</th><th class="n">المنفذ</th><th>المنفذ مقابل المستهدف</th><th class="n">الإنجاز</th><th class="n">${w.state === 'منتهٍ' ? 'الفجوة' : 'المتبقي'}</th><th class="n">اكتمال البيانات</th><th>الحالة</th></tr></thead>
+        <tbody>${rowsHtml}</tbody></table></div></section>`;
+    }
+    // العرض التراكمي حسب نموذج المؤشرات
+    const teams = w.teams.map((t) => state.teams[t.teamId]).filter(Boolean);
+    let tQ = 0, tA = 0, tQs = 0, tQc = 0;
+    teams.forEach((t) => {
+      if (t.region !== lastRegion) { rowsHtml += `<tr class="group"><td colspan="8">${esc(t.region)}</td></tr>`; lastRegion = t.region; }
+      const k = `c.${t.teamId}`;
+      tQ += t.quota; tA += t.cumAchieved; tQs += t.questions; tQc += t.completed;
+      rowsHtml += `<tr class="${t.teamId === me ? 'me' : ''}"><td class="who"><b>${esc(t.name)}</b><small>${esc(t.area)} · ${esc(t.teamId)}</small></td>
+        <td class="n">${n(t.quota)}</td><td class="n">${num(n(t.cumAchieved), k + '.a')}</td>
+        <td><div class="bullet"><div class="trk" style="width:100%"></div><div class="bar" style="width:${Math.min(100, t.quotaPct || 0)}%"></div></div></td>
+        <td class="n">${num(p(t.quotaPct), k + '.p')}</td><td class="n">${num(n(t.questions), k + '.q')}</td>
+        <td class="n">${num(n(t.completed), k + '.qc')}</td><td class="n">${compBadge(t.completeness)}</td></tr>`;
+    });
+    rowsHtml += `<tr class="group"><td>الإجمالي</td><td class="n">${n(tQ)}</td><td class="n">${n(tA)}</td><td></td><td class="n">${p(tQ ? Math.round(tA / tQ * 1000) / 10 : null)}</td><td class="n">${n(tQs)}</td><td class="n">${n(tQc)}</td><td class="n">${p(tQs ? Math.round(tQc / tQs * 1000) / 10 : null)}</td></tr>`;
+    return `<section class="card section"><h2>أداء المشرفين</h2>
+      <p class="hint">${viewToggle()} المؤشرات التراكمية حتى الآن وفق نموذج المؤشرات: الأسئلة المستهدفة = الزيارات × ${n(state.overall.questionsPerVisit)}.</p>
+      <div class="tablewrap"><table><thead><tr><th>المشرف</th><th class="n">التعاونيات المستهدفة</th><th class="n">الزيارات التراكمية</th><th>التقدم في الحصة</th><th class="n">تحقيق مستهدف التعاونيات</th><th class="n">الأسئلة المستهدفة</th><th class="n">الأسئلة المكتملة</th><th class="n">اكتمال البيانات</th></tr></thead>
+      <tbody>${rowsHtml}</tbody></table></div></section>`;
+  }
+  function viewToggle() {
+    const b = (v, t) => `<button class="badge ${state.supView === v ? 'good' : 'neutral'}" style="border:0;cursor:pointer" data-supview="${v}">${t}</button>`;
+    return `${b('week', 'الأسبوع المحدد')} ${b('cum', 'تراكمي حتى الآن')} &nbsp;`;
+  }
+
+  function weeksSection() {
+    const list = Object.values(state.weeks).sort((a, b) => a.week - b.week);
+    const maxV = Math.max(1, ...list.map((w) => Math.max(w.target, w.achieved)));
+    const cols = list.map((w) => {
+      const h = (w.achieved / maxV) * 82;
+      const th = (w.target / maxV) * 82;
+      const tipTxt = `${esc(w.label)}<br>المستهدف ${n(w.target)} · المنفذ ${n(w.achieved)}<br>الإنجاز ${p(w.pct)} · ${esc(w.state)}`;
+      return `<div class="wcol ${w.week === state.selectedWeek ? 'sel' : ''}" data-tip="${tipTxt}">
+        ${w.state !== 'قادم' ? `<div class="lab num" data-k="wk${w.week}" style="bottom:calc(${Math.max(h, th)}% + 6px)">${n(w.achieved)}</div>` : ''}
+        <div class="col" style="height:${h}%"></div>
+        <div class="tline" style="bottom:${th}%"></div></div>`;
+    }).join('');
+    const xs = list.map((w) => `<div>${esc(w.label.replace('الأسبوع ', ''))}<br>${esc(w.state)}</div>`).join('');
+    return `<section class="card section"><h2>المنفذ مقابل المستهدف أسبوعيًا</h2>
+      <p class="hint">مستهدفات الأسابيع القادمة تقديرية وتتغير مع الترحيل.</p>
+      <div class="weeks-chart" style="--n:${list.length}">${cols}</div><div class="weeks-x" style="--n:${list.length}">${xs}</div>
+      <div class="legend"><span><span class="sw"></span>الزيارات المنفذة</span><span><span class="dash"></span>المستهدف الأسبوعي</span></div></section>`;
+  }
+
+  function gapsSection(w) {
+    const g = state.gaps[w.week];
+    const closed = w.state === 'منتهٍ';
+    let body = '<div class="empty">لا توجد فجوات في هذا الأسبوع.</div>';
+    if (g && g.rows.length) {
+      body = `<div class="tablewrap"><table><thead><tr><th>المنطقة</th><th class="n">${closed ? 'الفجوة' : 'المتبقي'}</th><th>الأسباب والإجراءات التصحيحية</th></tr></thead><tbody>` +
+        g.rows.map((r) => {
+          const teamsTxt = r.teams.map((t) => `${esc(t.name)}: ${n(t.achieved)} من ${n(t.target)}`).join('، ');
+          const acts = r.actions.length
+            ? `<ul class="acts">${r.actions.map((a) => `<li><span class="cause">${esc(a.cause)}</span><br>${esc(a.action)} ${a.status ? `<span class="badge ${/منف|مغلق|تم/.test(a.status) ? 'good' : 'warn'}">${esc(a.status)}</span>` : ''}</li>`).join('')}</ul>`
+            : (r.needsAction && closed ? '<span class="badge crit"><span class="ic">!</span>بانتظار إجراء تصحيحي</span>' : '<span style="color:var(--text-2);font-size:13px">الأسبوع جارٍ</span>');
+          return `<tr class="gap-row"><td><b>${esc(r.region)}</b><div style="font-size:12px;color:var(--text-2);margin-top:4px">${teamsTxt}</div></td>
+            <td class="n"><div class="gapnum">${num(n(r.gap), 'g.' + r.region)}<small>${visitsWord(r.gap)}</small></div></td><td>${acts}</td></tr>`;
+        }).join('') + '</tbody></table></div>';
+      if (closed && g.carriedToNext) body += `<div class="carry">رُحّلت <b class="num">${n(g.carriedToNext)}</b> ${visitsWord(g.carriedToNext)} إلى الأسبوع التالي، مع متابعة إغلاق الفجوة.</div>`;
+    }
+    return `<section class="card section"><h2>فجوات الأداء والإجراءات التصحيحية</h2>
+      <p class="hint">الفجوة تُحسب آليًا من الردود، والأسباب والإجراءات يدخلها مدير المشروع في تبويب «⚙ الإجراءات التصحيحية».</p>${body}</section>`;
+  }
+
+  function completenessSection() {
+    const cur = state.weeks[state.overall.currentWeek] || {};
+    const teams = (cur.teams || []).map((x) => state.teams[x.teamId]).filter(Boolean);
+    let last = null, html = '';
+    teams.forEach((t) => {
+      if (t.region !== last) { html += `<div class="cgrp">${esc(t.region)}</div>`; last = t.region; }
+      const c = t.completeness;
+      const cls = c === null || c === undefined ? '' : c >= 95 ? 'good' : c >= 90 ? 'warn' : 'crit';
+      html += `<div class="crow">
+        <div class="who"><b>${esc((t.members || []).length > 1 ? t.members.map((m) => m.name).join(' ثم ') : t.name)}</b><small>${esc(t.area)} · ${n(t.cumAchieved)} ${visitsWord(t.cumAchieved)}</small></div>
+        <div class="cbar" data-tip="${esc(t.name)}<br>${n(t.completed)} من ${n(t.questions)} بندًا (${p(c)})"><span class="${cls}" style="width:${Math.min(100, c || 0)}%"></span></div>
+        <div class="cval">${compBadge(c)}<small>${n(t.completed)} من ${n(t.questions)} بندًا</small></div></div>`;
+    });
+    return `<section class="card section"><h2>نسبة اكتمال البيانات لكل مشرف</h2>
+      <p class="hint">نسبة البنود المعبأة من البنود المطلوبة في زيارات كل مشرف منذ بداية المرحلة. الأخضر 95% فأكثر، والأصفر من 90%، والأحمر دون 90%.</p>
+      ${html || '<div class="empty">لا توجد زيارات بعد.</div>'}</section>`;
+  }
+
+  function qualitySection() {
+    const q = state.quality;
+    if (!q) return '';
+    const maxM = Math.max(1, ...(q.topMissing || []).map((m) => m.count));
+    const bars = (q.topMissing || []).map((m) => `<div class="hbar" data-tip="${esc(m.item)}<br>ناقص في ${n(m.count)} ${visitsWord(m.count)}"><span class="t">${esc(m.item)}</span><span class="b"><span style="width:${(m.count / maxM) * 100}%"></span></span><span class="num">${n(m.count)}</span></div>`).join('');
+    const issues = (q.issues || []).slice(0, 30).map((i) => `<li><span class="tp">${esc(i.type)}</span>${i.row ? `صف ${n(i.row)} · ` : ''}${esc(i.coop || '')} — ${esc(i.text)}</li>`).join('');
+    const low = (q.lowCompleteness || []).slice(0, 10).map((v) => `<li><span class="tp">${p(v.completeness)}</span>${esc(v.coop)} (صف ${n(v.row)} · ${esc(v.teamId)}) — ${n(v.missing)} بندًا ناقصًا</li>`).join('');
+    return `<div class="two">
+      <section class="card section"><h2>أكثر البنود نقصًا</h2><p class="hint">عدد الزيارات التي لم يُعبأ فيها البند الإلزامي (تراكمي).</p>${bars || '<div class="empty">لا نواقص.</div>'}</section>
+      <section class="card section"><h2>ملاحظات جودة البيانات</h2><p class="hint">زيارات اكتمالها دون 80%، وردود تحتاج مراجعة (اسم مشرف غير مطابق، حالة غير معرّفة، تكرار).</p>
+        <ul class="issues">${low}${issues}${!low && !issues ? '<li>لا ملاحظات.</li>' : ''}</ul></section></div>`;
+  }
+
+  function footer() {
+    const o = state.overall || {};
+    return `<footer>المصدر: ردود نموذج المسح الميداني (${n(o.responses)} ردًا، احتُسب منها ${n(o.countedVisits)} زيارة لتعاونيات مختلفة). تُحتسب الزيارة ضمن المنفذ حسب حالتها في تبويب «⚙ حالات الزيارة»، وتُحتسب التعاونية مرة واحدة ولو تكرر ردها، ويؤخذ الاكتمال من آخر رد لها. الأسبوع من الأحد إلى السبت حسب تاريخ الزيارة. مركز التميز المؤسسي.</footer>`;
+  }
+
+  function diagPanel() {
+    if (!opts.diag) return '';
+    const m = state.meta || {};
+    const ev = m.event || {};
+    const rows = state.latencyLog.map((l) => `<div>${esc(l.type)}: <b>${l.total.toFixed(1)} ث</b> من الإرسال إلى الظهور${l.push !== null ? ` (منها ${l.push.toFixed(1)} ث من الكتابة إلى الظهور)` : ''}</div>`).join('');
+    return `<div class="diag"><div>البيئة: ${esc(opts.env)} · آخر حدث: ${esc(ev.type || '—')} ${ev.row ? '(صف ' + ev.row + ')' : ''}</div>
+      <div>المستندات المتغيرة: ${esc((m.changed || []).join('، ') || '—')}</div>${rows || '<div>بانتظار حدث جديد لقياس زمن الوصول…</div>'}</div>`;
+  }
+
+  render(true);
+  return { update, setConnected, state };
+}
+
+</script>
+<script>
+{
+  // النسخة العامة: تقرأ ملخص الردود من data.json المنشور مع الصفحة (بلا بيانات اتصال)، وتحتسب المؤشرات في المتصفح
+  const SETTINGS = window.__GAP_SETTINGS__;
+  const KEY = [0, 1, 2, 8, 11, 19, 21, 45, 49, 52];
+  const app = document.getElementById('app');
+  const notice = document.getElementById('notice');
+  const dash = createDashboard(app, { env: 'prod', logos: window.__GAP_LOGOS__ });
+
+  function today() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  }
+  function show(msg) { notice.hidden = false; notice.textContent = msg; }
+
+  function expand(d) {
+    const header = d.header || [];
+    return (d.rows || []).map((a) => {
+      const f = String(a[10] || '');
+      const row = [];
+      for (let i = 0; i < header.length; i++) {
+        const k = KEY.indexOf(i);
+        row.push(k >= 0 ? (a[k] || '') : (f[i] === '1' ? '✓' : f[i] === 'x' ? 'تعذر الحصول' : ''));
+      }
+      return row;
+    });
+  }
+
+  fetch('data.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => {
+      const header = d.header || [];
+      const rows = expand(d);
+      let out;
+      try { out = GAP_KPI.compute({ header, rows, settings: SETTINGS, today: today() }); }
+      catch (e) { show('تعذر احتساب المؤشرات: ' + e.message); return; }
+      const docs = out.docs;
+      Object.keys(docs).forEach((path) => {
+        const [col, id] = path.split('/');
+        if (['overall', 'quality', 'news'].includes(col)) dash.update(col, null, docs[path]);
+        else if (col === 'weeks' || col === 'gaps') dash.update(col, +id.slice(1), docs[path]);
+        else dash.update(col, id, docs[path]);
+      });
+      const last = d.rows && d.rows.length ? String(d.rows[d.rows.length - 1][0] || '') : '';
+      dash.update('meta', null, { phaseName: SETTINGS.phase.label, updatedAt: { __ts: d.asOf }, today: today(), lastResponse: last, event: { type: 'نسخة عامة' } });
+      dash.setConnected(true);
+    })
+    .catch(() => show('تعذر تحميل بيانات اللوحة. أعد تحميل الصفحة بعد قليل.'));
+}
+</script>
+</body>
+</html>
