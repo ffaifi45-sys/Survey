@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة متابعة المسح الميداني الشامل</title>
-<meta name="claude:search" content="لوحة مؤشرات حية لمتابعة زيارات المسح الميداني للتعاونيات: الإنجاز الأسبوعي والإجمالي، وأداء المناطق والمشرفين، واكتمال البيانات، والفجوات والإجراءات التصحيحية. نسخة عامة للاطلاع تُحدَّث كل ساعتين في وقت العمل. لوحة قياس أداء بطابع مؤسسي بنفسجي وتركوازي.">
+<meta name="claude:search" content="لوحة مؤشرات حية لمتابعة زيارات المسح الميداني للتعاونيات: الإنجاز الأسبوعي والإجمالي، وأداء المناطق والمشرفين، واكتمال البيانات، والفجوات والإجراءات التصحيحية. نسخة عامة للاطلاع تُحدَّث مباشرة من ردود النموذج. لوحة قياس أداء بطابع مؤسسي بنفسجي وتركوازي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -959,7 +959,7 @@ function createDashboard(root, opts = {}) {
         <img class="logo-gap" src="${(opts.logos && opts.logos.gap) || (opts.assets || '') + 'assets/gap-logo-white.svg'}" alt="جاب">
       </div>
       <div class="statusline">
-        <span class="live ${state.connected ? '' : 'off'}"><span class="dot"></span>${state.connected ? 'نسخة عامة · تُحدَّث كل ساعتين' : 'انقطع الاتصال — يُعاد المحاولة'}</span>
+        <span class="live ${state.connected ? '' : 'off'}"><span class="dot"></span>${state.connected ? 'تحديث مباشر من النموذج' : 'انقطع الاتصال — يُعاد المحاولة'}</span>
         <span class="updated">آخر تحديث للبيانات: <b data-k="updatedAt">${up ? esc(fmtDateTime.format(up)) : '—'}</b> بتوقيت الرياض</span>
         ${m && m.lastResponse ? `<span class="updated">آخر رد مستلم: <b data-k="lastResp">${esc(m.lastResponse)}</b></span>` : ''}
         ${opts.onRefresh ? '<button class="refresh" data-refresh>تحديث الآن</button>' : ''}
@@ -1327,6 +1327,35 @@ function createDashboard(root, opts = {}) {
   function today() {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
+  // نسخة GitHub: تقرأ تبويب «ملخص اللوحة العامة» المنشور على الويب مباشرة، وتعود إلى data.json إذا تعذر ذلك
+  const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8bEDcUOuV52sEtpeEpY-fiXwF37Kj0q83gnMC4Tls3NGGcSuT8bvwLId05hSmGJfVfp6GsPsaU72W/pub?gid=1926857872&single=true&output=csv';
+  function parseCsv(t) {
+    const out = []; let cell = '', row = [], q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); out.push(row); }
+    return out;
+  }
+  function loadData() {
+    const url = SHEET_CSV + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => {
+        const lines = parseCsv(t).map((r) => (r[0] || '').trim()).filter((s) => s.startsWith('['));
+        if (lines.length < 2) throw new Error('empty');
+        const header = JSON.parse(lines[0]);
+        if (header.length !== 72) throw new Error('header');
+        return { asOf: new Date().toISOString(), header, rows: lines.slice(1).map((s) => JSON.parse(s)) };
+      })
+      .catch(() => fetch('data.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  }
+
   function show(msg) { notice.hidden = false; notice.textContent = msg; }
 
   function expand(d) {
@@ -1342,8 +1371,7 @@ function createDashboard(root, opts = {}) {
     });
   }
 
-  fetch('data.json', { cache: 'no-store' })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  loadData()
     .then((d) => {
       const header = d.header || [];
       const rows = expand(d);
